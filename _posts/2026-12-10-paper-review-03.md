@@ -18,9 +18,9 @@ use_math: true
 ---
 # 🦥 DEC: 다시 학습하지 않고 표 파서를 고치는 법
 
-> **논문**: From Diagnosis to Correction: Benchmarking and Improving Real-World Table Parsing
-> **저자**: Jutao Xiao, Yuan Qu, Dongsheng Ma 외 (Shanghai AI Lab, 저장대, 베이징대)
-> **공개**: arXiv 2608.09842, 2026년 8월 10일
+> **논문**: From Diagnosis to Correction: Benchmarking and Improving Real-World Table Parsing  
+> **저자**: Jutao Xiao, Yuan Qu, Dongsheng Ma 외 (Shanghai AI Lab, 저장대, 베이징대)  
+> **공개**: arXiv 2608.09842, 2026년 8월 10일  
 > **링크**: [arXiv](https://arxiv.org/abs/2608.09842)
 
 ## 왜 이 논문을 읽었나

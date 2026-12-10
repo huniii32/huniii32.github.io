@@ -18,10 +18,10 @@ use_math: true
 ---
 # 🦥 PRISM: 표 구조를 '선'과 '관계'로 나눠 푸는 법
 
-> **논문**: PRISM: Pan-Script Table Structure Recognition by Invariant Spatial Modeling
-> **저자**: Jahanvi Rajput 외 (IIT Bombay, BharatGen)
-> **공개**: arXiv 2611.39900, 2026년 11월 29일
-> **코드**: [github.com/JahanviRajputTIH/PRISM](https://github.com/JahanviRajputTIH/PRISM)
+> **논문**: PRISM: Pan-Script Table Structure Recognition by Invariant Spatial Modeling  
+> **저자**: Jahanvi Rajput 외 (IIT Bombay, BharatGen)  
+> **공개**: arXiv 2611.39900, 2026년 11월 29일  
+> **코드**: [github.com/JahanviRajputTIH/PRISM](https://github.com/JahanviRajputTIH/PRISM)  
 > **링크**: [arXiv](https://arxiv.org/abs/2611.39900)
 
 ## 왜 이 논문을 읽었나

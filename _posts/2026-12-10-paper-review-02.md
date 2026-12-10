@@ -18,9 +18,9 @@ use_math: true
 ---
 # 🦥 DocSEAM: 쪽 경계에서 끊긴 표를 모델은 어떻게 이어 읽나
 
-> **논문**: DocSEAM: Bidirectional Cross-Page Encoding for Multi-Page Document Understanding
-> **저자**: Hoang-Nhat Nguyen, Chen Change Loy (NTU S-Lab, Synvo AI)
-> **공개**: arXiv 2611.34420, 2026년 11월 25일
+> **논문**: DocSEAM: Bidirectional Cross-Page Encoding for Multi-Page Document Understanding  
+> **저자**: Hoang-Nhat Nguyen, Chen Change Loy (NTU S-Lab, Synvo AI)  
+> **공개**: arXiv 2611.34420, 2026년 11월 25일  
 > **링크**: [arXiv](https://arxiv.org/abs/2611.34420) · [프로젝트 페이지](https://mossbee.github.io/projects/DocSEAM)
 
 ## 왜 이 논문을 읽었나
@@ -108,7 +108,7 @@ $$
 
 **받는 쪽이 원하고, 보내는 쪽도 줄 게 있을 때만** 연결이 강해진다. 논문은 이를 "dual-agreement"라고 부른다.
 
-숫자로 보면 이해가 쉽다. 같은 QK 유사도를 가진 두 경우를 비교해 보자.
+숫자로 보면 이해가 쉽다. 같은 QK 유사도를 가진 세 경우를 비교해 보자.
 
 | 경우 | 받는 쪽 $$\sigma(r)$$ | 보내는 쪽 $$\sigma(s)$$ | 곱 | 효과 |
 |---|---|---|---|---|
