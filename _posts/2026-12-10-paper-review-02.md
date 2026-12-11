@@ -2,7 +2,7 @@
 title: "[논문 리뷰] DocSEAM: 쪽 경계에서 끊긴 표를 모델은 어떻게 이어 읽나"
 excerpt: "Bidirectional Cross-Page Encoding for Multi-Page Document Understanding (arXiv 2611.34420)"
 categories:
- - paper-review
+ - ai-research
 tags:
   - paper-review
   - multi-page-document

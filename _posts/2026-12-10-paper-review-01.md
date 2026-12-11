@@ -2,7 +2,7 @@
 title: "[논문 리뷰] PRISM: 표 구조를 '선'과 '관계'로 나눠 푸는 법"
 excerpt: "Pan-Script Table Structure Recognition by Invariant Spatial Modeling (arXiv 2611.39900)"
 categories:
- - paper-review
+ - ai-research
 tags:
   - paper-review
   - table-structure-recognition

@@ -2,7 +2,7 @@
 title: "[논문 리뷰] DEC: 다시 학습하지 않고 표 파서를 고치는 법 (Decompose–Enhance–Correct)"
 excerpt: "From Diagnosis to Correction: Benchmarking and Improving Real-World Table Parsing (arXiv 2608.09842)"
 categories:
- - paper-review
+ - ai-research
 tags:
   - paper-review
   - table-parsing
@@ -25,7 +25,7 @@ use_math: true
 
 ## 왜 이 논문을 읽었나
 
-앞의 두 리뷰([PRISM](/paper-review/paper-review-01/), [DocSEAM](/paper-review/paper-review-02/))는 "처음부터 구조를 잘 뽑는 법"에 대한 이야기였다. 그런데 실무에서는 아무리 잘 만들어도 틀리는 표가 남는다. 결국 질문은 이렇게 바뀐다. **틀린 결과를 어떻게 찾아내고, 무엇을 고치고, 고친 게 정말 나아졌는지 어떻게 아는가.**
+앞의 두 리뷰([PRISM](/ai-research/paper-review-01/), [DocSEAM](/ai-research/paper-review-02/))는 "처음부터 구조를 잘 뽑는 법"에 대한 이야기였다. 그런데 실무에서는 아무리 잘 만들어도 틀리는 표가 남는다. 결국 질문은 이렇게 바뀐다. **틀린 결과를 어떻게 찾아내고, 무엇을 고치고, 고친 게 정말 나아졌는지 어떻게 아는가.**
 
 이 논문이 마음에 든 이유는 두 가지다.
 

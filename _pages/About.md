@@ -19,8 +19,10 @@ layout: single
 
 ## 📌 Topics on This Blog
 
-- **Coding Test** — 백준/SWEA/이코테 풀이와 패턴 정리
-- **AI News** — 주간 브리핑과 주요 사건 심층 분석
+- **AI Research** — AI 모델 아키텍처 논문 리뷰와 연구 트렌드
+- **AI Tools** — 직접 써 본 AI 스킬·플러그인·MCP 사용기
+- **Insurtech** — 보험 산업과 인슈어테크 기업 흐름 조사
+- **Baseball Data** — 두산 베어스 중심 KBO 데이터 분석
 
 ---
 

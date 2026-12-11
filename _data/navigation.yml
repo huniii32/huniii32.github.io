@@ -4,9 +4,11 @@ main:
     url: /about/
   - title: "Categories"
     url: /categories/
-  - title: "Coding-Test"
-    url: /codingtest/
-  - title: "AI-News"
-    url: /ai-news/
-  - title: "Paper-Review"
-    url: /paper-review/
+  - title: "AI-Research"
+    url: /ai-research/
+  - title: "AI-Tools"
+    url: /ai-tools/
+  - title: "Insurtech"
+    url: /insurtech/
+  - title: "Baseball"
+    url: /baseball/
