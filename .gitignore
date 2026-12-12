@@ -14,8 +14,9 @@ Gemfile.lock
 
 # Node.js and NPM
 node_modules
+dist/
+.astro/
 npm-debug.log*
-package-lock.json
 codekit-config.json
 
 # macOS
