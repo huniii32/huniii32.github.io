@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import CategoryArtwork from '../../components/CategoryArtwork.astro';
+import PostRows from '../../components/PostRows.astro';
+import { categories, getPosts } from '../../lib/blog';
+import '../../styles/category.css';
+
+export async function getStaticPaths() {
+  return categories.map(category => ({ params: { category: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const posts = (await getPosts()).filter(post => post.data.category === category.slug);
+const categoryIndex = categories.findIndex(item => item.slug === category.slug);
+const nextCategory = categories[(categoryIndex + 1) % categories.length];
+---
+<Base title={category.name} description={category.description}>
+  <main id="main" class="category-page" data-pagefind-ignore>
+    <div class="wrap">
+      <p class="breadcrumbs"><a href="/">← 전체 기록</a></p>
+      <section class="category-opening" aria-labelledby="category-title">
+        <header class="category-copy">
+          <p class="category-kicker">분야별 기록</p>
+          <h1 id="category-title">{category.name}</h1>
+          <p class="category-description">{category.description}</p>
+          <p class="category-count">{posts.length ? `${posts.length}편` : '0편 · 준비 중'}</p>
+        </header>
+        <CategoryArtwork category={category.slug} />
+      </section>
+
+      <section class="category-posts" aria-labelledby="category-posts-title">
+        <header class="category-list-heading">
+          <h2 id="category-posts-title">기록</h2>
+          <span>{posts.length ? `${posts.length}편` : '0편 · 준비 중'}</span>
+        </header>
+        {posts.length ? <PostRows posts={posts} /> : <div class="empty-state"><strong>준비 중</strong><p>이 분야의 글을 정리하고 있습니다.</p></div>}
+      </section>
+
+      <nav class="category-next" aria-label="분야 이동">
+        <a href="/">← 전체 기록</a>
+        <a href={`/${nextCategory.slug}/`}>다음 분야: {nextCategory.name} →</a>
+      </nav>
+    </div>
+  </main>
+</Base>

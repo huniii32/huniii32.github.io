@@ -1,0 +1,27 @@
+<button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 전환" aria-pressed="false">
+  <svg data-sun aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.8" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  <svg data-moon aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M20.2 15.1A8.2 8.2 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="sr-only" data-theme-label>다크 모드로 전환</span>
+</button>
+
+<script is:inline>
+  const themeButton = document.querySelector('[data-theme-toggle]');
+  const themeLabel = themeButton?.querySelector('[data-theme-label]');
+  const colorPreference = window.matchMedia('(prefers-color-scheme: dark)');
+  const applyTheme = theme => {
+    document.documentElement.dataset.theme = theme;
+    const dark = theme === 'dark';
+    themeButton?.setAttribute('aria-pressed', String(dark));
+    themeButton?.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    if (themeLabel) themeLabel.textContent = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
+  };
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  themeButton?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', next); } catch {}
+    applyTheme(next);
+  });
+  colorPreference.addEventListener('change', event => {
+    try { if (!localStorage.getItem('theme')) applyTheme(event.matches ? 'dark' : 'light'); } catch { /* theme remains usable without storage */ }
+  });
+</script>

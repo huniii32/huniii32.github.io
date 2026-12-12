@@ -1,0 +1,138 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import CategoryArtwork from '../components/CategoryArtwork.astro';
+import PostRows from '../components/PostRows.astro';
+import { categories, getPosts, postUrl } from '../lib/blog';
+import type { CollectionEntry } from 'astro:content';
+import featureArtwork from '../assets/branding/prism-feature.jpg';
+import '../styles/home.css';
+
+const posts = await getPosts();
+const homepageOrder = ['ai-research/paper-review-01', 'ai-research/paper-review-02', 'ai-research/paper-review-03'];
+const order = new Map(homepageOrder.map((id, index) => [id, index]));
+const homePosts = [...posts].sort((a, b) => (order.get(a.id) ?? 100) - (order.get(b.id) ?? 100) || b.data.date.getTime() - a.data.date.getTime());
+const homePresentation = {
+  'ai-research/paper-review-01': { title: 'PRISM: 표 구조를 ‘선’과 ‘관계’로 나눠 푸는 법', description: '물리 경계와 논리적 병합을 한 격자에서 정렬하는 표 인식 연구.' },
+  'ai-research/paper-review-02': { title: 'DocSEAM: 쪽 경계에서 끊긴 표를 이어 읽는 법', description: '앞뒤 페이지 정보를 시각 토큰에 전달하는 문서 이해 연구.' },
+  'ai-research/paper-review-03': { title: 'DEC: 다시 학습하지 않고 표 파서를 고치는 법', description: '분해·보강·수정 단계와 결과 수락 기준을 다루는 표 파싱 연구.' },
+};
+type Post = CollectionEntry<'posts'>;
+const displayPost = (post: Post) => homePresentation[post.id as keyof typeof homePresentation] ?? { title: post.data.title.replace(/^\[논문 리뷰\]\s*/, ''), description: post.data.description };
+const featuredPost = homePosts.find(post => post.id === 'ai-research/paper-review-01') ?? homePosts[0];
+const featuredPosts = featuredPost ? [featuredPost, ...homePosts.filter(post => post !== featuredPost)].slice(0, 4) : [];
+const featureSlides = await Promise.all(featuredPosts.map(async post => {
+  const usesFeatureArt = post.id === 'ai-research/paper-review-01';
+  const sourceImage = usesFeatureArt ? featureArtwork : post.data.cover;
+  const cover = await getImage({
+    src: sourceImage,
+    width: 1040,
+    format: 'webp',
+    quality: 84,
+  });
+  const text = displayPost(post);
+  return {
+    title: text.title,
+    description: text.description,
+    url: postUrl(post),
+    image: cover.src,
+    width: sourceImage.width,
+    height: sourceImage.height,
+    alt: usesFeatureArt ? 'PRISM 표 구조를 나타내는 파란 격자 레이어 일러스트' : post.data.coverAlt,
+  };
+}));
+const recentPosts = homePosts.slice(0, 6);
+const readingPosts = homePosts.slice(0, 3);
+---
+<Base title="주제별 기록" description="AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 정리합니다.">
+  <main id="main" class="home-page" data-pagefind-ignore>
+    <div class="wrap">
+      {featureSlides.length > 0 ? (
+        <section class="feature" aria-label="추천 글" aria-roledescription="carousel" data-feature-carousel data-stories={JSON.stringify(featureSlides)}>
+          <div class="feature-copy" aria-live="polite" aria-atomic="true">
+            <div>
+              <h1 class="feature-title"><a href={featureSlides[0].url} data-feature-title>{featureSlides[0].title}</a></h1>
+              <p class="feature-description" data-feature-description>{featureSlides[0].description}</p>
+            </div>
+            <div class="feature-actions" role="group" aria-label="추천 글 이동">
+              {featureSlides.length > 1 && <button class="carousel-button" type="button" data-feature-prev aria-label="이전 추천 글">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>}
+              {featureSlides.length > 1 && <button class="carousel-button" type="button" data-feature-next aria-label="다음 추천 글">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>}
+              <span class="sr-only" data-feature-position aria-live="polite">{`추천 글 1 / ${featureSlides.length}`}</span>
+            </div>
+          </div>
+          <a class="feature-cover" href={featureSlides[0].url} data-feature-image-link aria-label={`${featureSlides[0].title} 글 읽기`}>
+            <img src={featureSlides[0].image} width={featureSlides[0].width} height={featureSlides[0].height} alt={featureSlides[0].alt} loading="eager" fetchpriority="high" data-feature-image />
+          </a>
+        </section>
+      ) : (
+        <section class="feature-empty"><h1>주제별 기록</h1><p>AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 정리합니다.</p></section>
+      )}
+
+      <div class="feed-layout">
+        <section class="article-feed" aria-labelledby="articles-title">
+          <header class="section-heading section-heading--feed">
+            <h2 id="articles-title">전체 아티클</h2>
+          </header>
+          {recentPosts.length ? <PostRows posts={recentPosts} presentation={homePresentation} /> : <p class="feed-empty">아직 공개된 글이 없습니다.</p>}
+        </section>
+        <aside class="sidebar" aria-label="읽기 안내">
+          <section class="side-module reading-order">
+            <h2>읽는 순서</h2>
+            {readingPosts.length ? <ol class="reading-list">{readingPosts.map((post, index) => <li><a href={postUrl(post)}><span class="reading-number">{index + 1}</span><span class="reading-copy"><span class="reading-title">{displayPost(post).title}</span><span class="reading-byline">{categories.find(category => category.slug === post.data.category)?.name} · {new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(post.data.date)}</span></span></a></li>)}</ol> : <p class="side-empty">공개된 글이 등록되면 읽는 순서를 안내합니다.</p>}
+          </section>
+          <section class="side-module about-module" id="about">
+            <h2>Huniii Devlog</h2>
+            <p>AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 배운 내용을 기록합니다.</p>
+            <a href="/about/">About 보기 <span aria-hidden="true">→</span></a>
+          </section>
+        </aside>
+      </div>
+
+      <section class="topics-section" aria-labelledby="topics-title">
+        <header class="section-heading"><h2 id="topics-title">주제별 기록</h2></header>
+        <div class="topic-grid">
+          {categories.map(category => {
+            const count = posts.filter(post => post.data.category === category.slug).length;
+            return <article class="topic-card">
+              <CategoryArtwork category={category.slug} href={`/${category.slug}/`} compact />
+              <div class="topic-card-copy">
+                <div class="topic-card-heading"><h3><a href={`/${category.slug}/`}>{category.name}</a></h3><span class:list={['topic-count', count === 0 && 'topic-count--empty']}>{count ? `${count}편` : '준비 중'}</span></div>
+                <p>{category.description}</p>
+              </div>
+            </article>;
+          })}
+        </div>
+      </section>
+    </div>
+  </main>
+</Base>
+
+{featureSlides.length > 1 && <script is:inline>
+  const carousel = document.querySelector('[data-feature-carousel]');
+  const stories = JSON.parse(carousel?.dataset.stories || '[]');
+  const title = carousel?.querySelector('[data-feature-title]');
+  const description = carousel?.querySelector('[data-feature-description]');
+  const imageLink = carousel?.querySelector('[data-feature-image-link]');
+  const image = carousel?.querySelector('[data-feature-image]');
+  const position = carousel?.querySelector('[data-feature-position]');
+  let activeStory = 0;
+  const showStory = index => {
+    activeStory = (index + stories.length) % stories.length;
+    const story = stories[activeStory];
+    title.textContent = story.title;
+    title.href = story.url;
+    description.textContent = story.description;
+    imageLink.href = story.url;
+    imageLink.setAttribute('aria-label', `${story.title} 글 읽기`);
+    image.removeAttribute('srcset');
+    image.src = story.image;
+    image.alt = story.alt;
+    position.textContent = `추천 글 ${activeStory + 1} / ${stories.length}`;
+  };
+  carousel?.querySelector('[data-feature-prev]')?.addEventListener('click', () => showStory(activeStory - 1));
+  carousel?.querySelector('[data-feature-next]')?.addEventListener('click', () => showStory(activeStory + 1));
+</script>}

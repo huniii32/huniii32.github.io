@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import AboutContent from '../content/pages/about.mdx';
+---
+
+<Base title="About" description="블로그 주인과 다루는 주제, 경력을 소개합니다.">
+  <main id="main" class="about-page">
+    <h1>About</h1>
+    <AboutContent />
+  </main>
+</Base>
+
+<style>
+  .about-page { width: min(100% - 3rem, 48rem); margin: 3rem auto 6rem; }
+  .about-page :global(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .about-page :global(th), .about-page :global(td) { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; }
+  .about-page :global(details) { margin-top: 2rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.75rem; }
+  .about-page :global(summary) { cursor: pointer; font-weight: 700; }
+  .about-page :global(blockquote) { margin-inline: 0; padding-left: 1rem; border-left: 2px solid var(--blue); color: var(--muted); }
+</style>

@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map((post) => post.data.date.getFullYear()))].sort((a, b) => b - a);
+---
+
+<Base title="Archive" description="전체 글을 연도별로 살펴봅니다.">
+  <main id="main" class="listing-page" data-pagefind-ignore>
+    <p class="eyebrow">ARCHIVE</p>
+    <h1>전체 글</h1>
+    {years.length ? years.map((year) => (
+      <section class="year-section">
+        <h2><a href={`/archive/${year}/`}>{year}</a><span>{posts.filter((post) => post.data.date.getFullYear() === year).length}편</span></h2>
+        <PostRows posts={posts.filter((post) => post.data.date.getFullYear() === year)} />
+      </section>
+    )) : <p>아직 공개된 글이 없습니다.</p>}
+  </main>
+</Base>
+
+<style>
+  .listing-page { width: min(100% - 3rem, 56rem); margin: 3rem auto 6rem; }
+  .eyebrow { color: var(--blue); font: 700 0.75rem/1.4 var(--font-mono); letter-spacing: 0.12em; }
+  .year-section { margin-top: 3rem; }
+  .year-section h2 { display: flex; align-items: baseline; gap: 0.75rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+  .year-section h2 a { color: inherit; text-decoration: none; }
+  .year-section h2 span { color: var(--muted); }
+</style>

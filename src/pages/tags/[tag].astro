@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getPosts } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const allPosts = await getPosts();
+  const tags = [...new Set(allPosts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: { tag, posts: allPosts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={`${tag} 태그가 붙은 글입니다.`}>
+  <main id="main" class="listing-page" data-pagefind-ignore>
+    <p class="eyebrow"><a href="/tags/">TAGS</a></p>
+    <h1>#{tag}</h1>
+    <PostRows posts={posts} />
+  </main>
+</Base>
+
+<style>
+  .listing-page { width: min(100% - 3rem, 56rem); margin: 3rem auto 6rem; }
+  .eyebrow { color: var(--muted); }
+  .eyebrow { color: var(--blue); font: 700 0.75rem/1.4 var(--font-mono); letter-spacing: 0.12em; }
+  .eyebrow a { color: inherit; }
+</style>

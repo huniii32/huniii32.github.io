@@ -1,0 +1,107 @@
+---
+import { postUrl } from '../lib/blog';
+import type { CollectionEntry } from 'astro:content';
+const { posts } = Astro.props as { posts: CollectionEntry<'posts'>[] };
+const fallback = posts.map(post => ({
+  url: postUrl(post),
+  title: post.data.title,
+  excerpt: post.data.description,
+}));
+---
+<div class="search-panel" id="site-search-panel" data-search-panel data-fallback={JSON.stringify(fallback)} hidden>
+  <form class="search-form" role="search" aria-label="사이트 검색" data-search-form>
+    <label class="sr-only" for="site-search">글 검색</label>
+    <input id="site-search" type="search" name="q" placeholder="글 제목이나 주제 검색" autocomplete="off" aria-controls="search-results" data-search-input>
+    <button type="button" data-search-close>닫기</button>
+  </form>
+  <p class="search-status" aria-live="polite" data-search-status>검색어를 입력하세요.</p>
+  <ul class="search-results" id="search-results" data-search-results></ul>
+</div>
+
+<script is:inline>
+  const searchPanel = document.querySelector('[data-search-panel]');
+  const searchToggle = document.querySelector('[data-search-toggle]');
+  const searchInput = searchPanel?.querySelector('[data-search-input]');
+  const searchResults = searchPanel?.querySelector('[data-search-results]');
+  const searchStatus = searchPanel?.querySelector('[data-search-status]');
+  const fallbackPosts = JSON.parse(searchPanel?.dataset.fallback || '[]');
+  let pagefindModule;
+  let activeSearch = 0;
+  let debounce;
+
+  const setSearchOpen = open => {
+    if (!searchPanel || !searchToggle) return;
+    searchPanel.hidden = !open;
+    searchToggle.setAttribute('aria-expanded', String(open));
+    if (open) searchInput?.focus();
+    else searchToggle.focus();
+  };
+
+  const safeExcerpt = excerpt => new DOMParser().parseFromString(excerpt || '', 'text/html').body.textContent || '';
+
+  const showResults = items => {
+    if (!searchResults || !searchStatus) return;
+    searchResults.replaceChildren();
+    for (const item of items) {
+      const url = new URL(item.url, location.origin);
+      if (url.origin !== location.origin) continue;
+      const li = document.createElement('li');
+      const link = document.createElement('a');
+      const title = document.createElement('strong');
+      const excerpt = document.createElement('span');
+      title.textContent = item.title || '제목 없음';
+      excerpt.textContent = safeExcerpt(item.excerpt);
+      link.href = url.pathname + url.search + url.hash;
+      link.append(title, excerpt);
+      li.append(link);
+      searchResults.append(li);
+    }
+    searchStatus.textContent = items.length ? `검색 결과 ${items.length}개` : '검색 결과가 없습니다.';
+  };
+
+  const localSearch = query => {
+    const terms = query.toLocaleLowerCase('ko').trim().split(/\s+/).filter(Boolean);
+    return fallbackPosts.filter(post => {
+      const text = `${post.title} ${post.excerpt}`.toLocaleLowerCase('ko');
+      return terms.every(term => text.includes(term));
+    });
+  };
+
+  const search = async query => {
+    const request = ++activeSearch;
+    const trimmed = query.trim();
+    if (!trimmed) {
+      if (searchResults) searchResults.replaceChildren();
+      if (searchStatus) searchStatus.textContent = '검색어를 입력하세요.';
+      return;
+    }
+    try {
+      if (!pagefindModule) {
+        const base = document.documentElement.dataset.basePath || '/';
+        const directory = base.endsWith('/') ? base : `${base}/`;
+        pagefindModule = import(/* @vite-ignore */ new URL(`${directory}pagefind/pagefind.js`, location.origin).href);
+      }
+      const pagefind = await pagefindModule;
+      const response = await pagefind.search(trimmed);
+      const items = await Promise.all(response.results.map(result => result.data()));
+      if (request === activeSearch) showResults(items.map(item => ({ url: item.url, title: item.meta?.title, excerpt: item.excerpt })));
+    } catch {
+      if (request === activeSearch) showResults(localSearch(trimmed));
+    }
+  };
+
+  searchToggle?.addEventListener('click', () => setSearchOpen(searchPanel?.hidden ?? true));
+  searchPanel?.querySelector('[data-search-close]')?.addEventListener('click', () => setSearchOpen(false));
+  searchPanel?.querySelector('[data-search-form]')?.addEventListener('submit', event => {
+    event.preventDefault();
+    clearTimeout(debounce);
+    search(searchInput?.value || '');
+  });
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => search(searchInput?.value || ''), 120);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && searchPanel && !searchPanel.hidden) setSearchOpen(false);
+  });
+</script>

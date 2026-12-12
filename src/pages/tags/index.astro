@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b, 'ko'));
+---
+
+<Base title="Tags" description="태그별로 글을 찾아봅니다.">
+  <main id="main" class="listing-page" data-pagefind-ignore>
+    <p class="eyebrow">BROWSE</p>
+    <h1>Tags</h1>
+    <ul class="tag-list">
+      {tags.map((tag) => (
+        <li><a href={`/tags/${encodeURIComponent(tag)}/`}>{tag}<span>{posts.filter((post) => post.data.tags.includes(tag)).length}</span></a></li>
+      ))}
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .listing-page { width: min(100% - 3rem, 52rem); margin: 3rem auto 6rem; }
+  .eyebrow { color: var(--blue); font: 700 0.75rem/1.4 var(--font-mono); letter-spacing: 0.12em; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 2rem 0; padding: 0; list-style: none; }
+  .tag-list a { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; color: inherit; text-decoration: none; }
+  .tag-list span { color: var(--muted); font-size: 0.8rem; }
+</style>

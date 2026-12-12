@@ -1,0 +1,32 @@
+.category-page { padding: 33px 0 78px; }
+.breadcrumbs { margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+.breadcrumbs a:hover { color: var(--blue); }
+.category-opening { max-width: 930px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 54px; padding-bottom: 38px; border-bottom: 1px solid var(--line); }
+.category-copy { min-width: 0; }
+.category-kicker { margin: 0 0 8px; color: var(--blue); font-size: 13px; font-weight: 650; }
+.category-copy h1 { margin: 0; font-size: var(--text-category); line-height: 1.2; letter-spacing: -.045em; word-break: keep-all; }
+.category-description { max-width: 400px; margin: 15px 0 0; color: var(--muted); font-size: var(--text-body); line-height: var(--line-copy); }
+.category-count { margin: 18px 0 0; color: var(--blue); font-size: 14px; font-weight: 650; }
+.category-posts { max-width: 930px; margin-top: 35px; }
+.category-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.category-list-heading h2 { margin: 0; font-size: 25px; line-height: 1.35; letter-spacing: -.035em; }
+.category-list-heading span { color: var(--muted); font-size: 13px; }
+.category-posts .article-list { margin-top: 34px; }
+.empty-state { margin-top: 25px; padding: 20px; border-radius: 12px; background: var(--surface); }
+.empty-state strong { color: var(--ink); font-size: 15px; }
+.empty-state p { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+.category-next { max-width: 930px; display: flex; justify-content: space-between; gap: 14px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.category-next a:hover { color: var(--blue); }
+
+@media (max-width: 760px) {
+  .category-page { padding: 24px 0 54px; }
+  .breadcrumbs { margin-bottom: 17px; }
+  .category-opening { grid-template-columns: 1fr; gap: 20px; padding-bottom: 27px; }
+  .category-copy h1 { font-size: 38px; }
+  .category-description { margin-top: 10px; font-size: 15px; }
+  .category-count { margin-top: 12px; }
+  .category-list-heading h2 { font-size: 22px; }
+  .category-posts { margin-top: 26px; }
+  .category-posts .article-list { margin-top: 23px; }
+  .category-next { margin-top: 28px; font-size: 12px; }
+}

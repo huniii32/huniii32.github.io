@@ -1,0 +1,78 @@
+@font-face {
+  font-family: Pretendard;
+  src: url('../assets/branding/fonts/PretendardVariable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --font-sans: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --text-caption: .6875rem;
+  --text-small: .8125rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.375rem;
+  --text-section: 1.875rem;
+  --text-display: 2.25rem;
+  --text-category: 2.75rem;
+  --line-tight: 1.35;
+  --line-copy: 1.7;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --page-gutter: 24px;
+  --ink: #191f28;
+  --muted: #596674;
+  --subtle: #66727f;
+  --blue: #1768d2;
+  --blue-soft: #eaf3ff;
+  --paper: #ffffff;
+  --surface: #f2f4f6;
+  --surface-raised: #ffffff;
+  --line: #dfe4e8;
+  --focus: #135fc4;
+  --color-accent: var(--blue);
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --page-width: 1034px;
+  --article-measure: 720px;
+  --radius: 12px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #eef2f6;
+  --muted: #b5c0ca;
+  --subtle: #9aa7b3;
+  --blue: #8bbaff;
+  --blue-soft: #1b3554;
+  --paper: #101418;
+  --surface: #1b2229;
+  --surface-raised: #171d23;
+  --line: #35414b;
+  --focus: #9dc7ff;
+  --color-accent: var(--blue);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ink: #eef2f6;
+    --muted: #b5c0ca;
+    --subtle: #9aa7b3;
+    --blue: #8bbaff;
+    --blue-soft: #1b3554;
+    --paper: #101418;
+    --surface: #1b2229;
+    --surface-raised: #171d23;
+    --line: #35414b;
+    --focus: #9dc7ff;
+    --color-accent: var(--blue);
+  }
+}

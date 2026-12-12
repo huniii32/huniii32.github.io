@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostRows from '../../components/PostRows.astro';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+---
+
+<Base title="All Posts" description="최근 글부터 모든 글을 살펴봅니다.">
+  <main id="main" class="listing-page" data-pagefind-ignore>
+    <p class="eyebrow">ALL POSTS</p>
+    <h1>모든 글</h1>
+    <PostRows posts={posts} />
+  </main>
+</Base>
+
+<style>
+  .listing-page { width: min(100% - 3rem, 56rem); margin: 3rem auto 6rem; }
+  .eyebrow { color: var(--muted); }
+  .eyebrow { color: var(--blue); font: 700 0.75rem/1.4 var(--font-mono); letter-spacing: 0.12em; }
+</style>
