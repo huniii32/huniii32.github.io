@@ -28,7 +28,7 @@ const dateValue = (date: Date) => date.toISOString().slice(0, 10);
         </div>
         <h3 class="article-title"><a href={href}>{text.title}</a></h3>
         <p class="article-summary">{text.description}</p>
-        {source && <a class="paper-link" href={source.url} target="_blank" rel="noreferrer">논문 원문 · {arxivId ? `arXiv:${arxivId}` : source.title} ↗</a>}
+        {source && <a class="paper-link" href={source.url} target="_blank" rel="noreferrer">{arxivId ? '논문 원문' : '참고 자료'} · {arxivId ? `arXiv:${arxivId}` : source.title} ↗</a>}
       </div>
       <a class="article-image" href={href} aria-label={`${post.data.title} 읽기`}>
         <Image src={post.data.cover} alt={post.data.coverAlt} format="webp" quality={82} widths={[160, 228, 360]} sizes="(max-width: 760px) 36vw, 228px" loading="lazy" />

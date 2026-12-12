@@ -218,6 +218,11 @@
   font-size: inherit;
 }
 
+.blog-post__content .astro-code { color: var(--shiki-light); background-color: var(--shiki-light-bg); }
+.blog-post__content .astro-code span { color: var(--shiki-light); }
+:root[data-theme='dark'] .blog-post__content .astro-code { color: var(--shiki-dark); background-color: var(--shiki-dark-bg); }
+:root[data-theme='dark'] .blog-post__content .astro-code span { color: var(--shiki-dark); }
+
 .blog-post__content hr {
   margin: 2.5rem 0;
   border: 0;

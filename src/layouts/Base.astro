@@ -42,6 +42,7 @@ const toIso = (value: Date | string) => value instanceof Date ? value.toISOStrin
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content={siteConfig.title} />
@@ -64,6 +65,7 @@ const toIso = (value: Date | string) => value instanceof Date ? value.toISOStrin
         const saved = localStorage.getItem('theme');
         const theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#101418' : '#ffffff';
       } catch {
         document.documentElement.dataset.theme = 'light';
       }

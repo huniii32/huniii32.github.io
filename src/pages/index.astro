@@ -41,7 +41,7 @@ const featureSlides = await Promise.all(featuredPosts.map(async post => {
     alt: usesFeatureArt ? 'PRISM 표 구조를 나타내는 파란 격자 레이어 일러스트' : post.data.coverAlt,
   };
 }));
-const recentPosts = homePosts.slice(0, 6);
+const recentPosts = posts.slice(0, 6);
 const readingPosts = homePosts.slice(0, 3);
 ---
 <Base title="주제별 기록" description="AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 정리합니다.">
