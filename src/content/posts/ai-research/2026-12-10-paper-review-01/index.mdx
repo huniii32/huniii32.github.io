@@ -1,0 +1,213 @@
+---
+title: "[논문 리뷰] PRISM: 표 구조를 '선'과 '관계'로 나눠 푸는 법"
+description: 'Pan-Script Table Structure Recognition by Invariant Spatial Modeling (arXiv 2611.39900)'
+date: 2026-12-10
+category: ai-research
+tags:
+  - paper-review
+  - table-structure-recognition
+  - document-ai
+  - vlm
+math: true
+cover: ./media/fig3-overview.png
+coverAlt: PRISM 전체 구조를 보여 주는 논문 개요 그림
+sources:
+  - title: 'PRISM 논문 (arXiv 2611.39900)'
+    url: https://arxiv.org/abs/2611.39900
+review:
+  status: unreviewed
+---
+import Figure from '../../../../components/blog/Figure.astro';
+import image1fig1paradigm from './media/fig1-paradigm.png';
+import image2fig3overview from './media/fig3-overview.png';
+import image3table3backbone from './media/table3-backbone.png';
+import image4table7multilingual from './media/table7-multilingual.png';
+import image5table10ctr from './media/table10-ctr.png';
+
+# 🦥 PRISM: 표 구조를 '선'과 '관계'로 나눠 푸는 법
+
+> **논문**: PRISM: Pan-Script Table Structure Recognition by Invariant Spatial Modeling  
+> **저자**: Jahanvi Rajput 외 (IIT Bombay, BharatGen)  
+> **공개**: arXiv 2611.39900, 2026년 11월 29일  
+> **코드**: [github.com/JahanviRajputTIH/PRISM](https://github.com/JahanviRajputTIH/PRISM)  
+> **링크**: [arXiv](https://arxiv.org/abs/2611.39900)
+
+## 왜 이 논문을 읽었나
+
+요즘 업무에서 보험 약관 PDF 안의 표를 구조화된 데이터로 바꾸는 일을 하고 있다. 사내 GPU 서버에 올린 Qwen에 표 이미지를 넣고 칸 단위 JSON을 받는 실험을 돌려 봤다. 칸 글자는 94% 맞았다. 그런데 그 표에서 뽑은 최종 행은 84%만 정답과 같았다.
+
+틀린 사례를 열어 보면 대부분 비슷하다. **두 단짜리 머리글**이 있는 표다. 예를 들어 '지급금액' 아래에 '1년 미만 / 1년 이상'이 붙어 있으면, 모델이 병합 칸 위치를 한 칸씩 밀어 버린다. 그러면 '1년 미만'이라는 머리글이 값 자리에 들어간다. 글자는 다 맞게 읽었는데 구조가 틀린 것이다.
+
+PRISM은 바로 이 지점을 다룬다. 원래 목표는 힌디어·타밀어처럼 라틴 문자가 아닌 표인데, 내가 가져가려는 건 거기 깔린 생각 하나다. **"표 구조는 글자를 몰라도 알 수 있다. 그러니 구조와 글자를 떼어 놓자."**
+
+## 한 줄 요약
+
+표 구조 인식(TSR)을 **물리 구조**(행·열 선이 그림 어디에 있나)와 **논리 구조**(어느 칸이 몇 칸을 합쳤나)로 나눈다. 두 결과를 격자 위에서 맞추고, 둘이 어긋나면 **물리 구조를 따른다.**
+
+## 문제 정의: 기존 방식 두 가지의 약점
+
+<Figure src={image1fig1paradigm} alt='PRISM Figure 1 - 세 가지 패러다임 비교' caption='Figure 1. 위에서부터 End-to-end, Sequential, PRISM(Decoupled).' source={'원 논문'} width="wide" zoom />
+
+논문은 기존 방식을 두 갈래로 나눈다.
+
+| 방식 | 하는 일 | 약점 |
+|---|---|---|
+| End-to-end (VLM) | 표 그림을 넣으면 HTML이 바로 나온다 | 글자 모양과 구조를 한꺼번에 배운다. 낯선 문자가 나오면 구조까지 무너진다 |
+| Sequential | 행·열 상자를 검출한 뒤 후처리 규칙으로 칸을 만든다 | 병합 칸(colspan/rowspan)을 규칙으로 복원하기 어렵다 |
+
+Figure 1을 보면 차이가 바로 보인다. End-to-end는 `colspan=2`로 잘못 냈다. Sequential은 병합을 아예 못 잡고 `b2`를 두 번 썼다. PRISM만 `colspan=3`을 맞혔다.
+
+내 실험의 Qwen 방식은 첫 번째 줄(End-to-end)에 해당한다. 그림 한 장을 넣고 칸 JSON을 통째로 받는다. 그러니 같은 종류의 실패가 나는 게 자연스럽다.
+
+## 아키텍처
+
+<Figure src={image2fig3overview} alt='PRISM Figure 3 - 전체 구조' caption='Figure 3. PRISM 전체 구조. SPECTRUM이 행·열 상자를, SPRINT가 논리 구조(HTML 태그열)를 낸다.' source={'원 논문'} width="wide" zoom />
+
+구조는 세 단계다.
+
+1. **SPECTRUM (물리 구조)**: DETR 계열 검출기다. 행 상자와 열 상자를 `[x1, y1, x2, y2]`로 낸다. 위 그림 오른쪽 위의 초록 상자가 행, 빨간 상자가 열이다.
+2. **SPRINT (논리 구조)**: 기존 모델을 그대로 쓴다. 칸 순서와 병합 패턴만 OTSL/HTML 태그열로 낸다. 글자는 내지 않는다(`<td></td>`가 빈 칸).
+3. **Grid-based Alignment**: 행 상자 × 열 상자로 격자를 만든다. 그 위에 논리 구조의 칸을 하나씩 얹는다. 어긋나면 물리 구조를 우선한다.
+
+마지막으로 칸마다 좌표가 붙은 HTML이 나온다. 글자는 이 좌표로 칸을 잘라 OCR로 채운다.
+
+### 핵심 트릭: 글자를 지우고 학습한다
+
+SPECTRUM이 "문자를 몰라도" 행·열을 잡는 비결은 학습 데이터에 있다. **영어 표 그림에서 글자 덩어리를 지우고 학습한다.** 그러면 모델은 글자 모양에 기댈 수 없다. 대신 줄 맞춤, 칸 간격, 괘선 같은 기하 단서만 보게 된다.
+
+논문 Algorithm 1을 정리하면 이렇다.
+
+```
+1. 그레이스케일 → Otsu 이진화 → 반전
+2. 윤곽선(contour) 전부 찾기
+3. 각 윤곽선의 상자 (x, y, w, h)에 대해
+     h < 0.01 × 이미지높이  그리고  w < 0.01 × 이미지너비  이면
+     → 그 상자를 칠해서 지운다
+```
+
+조건이 왜 "작은 것만"인지가 재미있다. 글자 한 획은 작고, 괘선은 길다. 그래서 1% 기준으로 자르면 **글자는 지워지고 선은 남는다.**
+
+예시로 계산해 보면 감이 온다. 1000×800 픽셀 표라면 기준은 다음과 같다.
+
+$$
+h < 0.01 \times 800 = 8\text{px}, \qquad w < 0.01 \times 1000 = 10\text{px}
+$$
+
+- 글자 '가'의 획: 7×6px → 지운다
+- 가로 괘선: 950×2px → 너비가 기준을 넘으므로 남긴다
+- 세로 괘선: 2×700px → 높이가 기준을 넘으므로 남긴다
+
+이렇게 만든 그림 5,244장으로 TATR(PubTables-1M으로 사전학습된 DETR)을 이어서 학습한다. 다국어 정답은 한 장도 쓰지 않았다.
+
+## 평가 지표: TEDS를 먼저 이해하자
+
+결과표를 읽으려면 TEDS를 알아야 한다. 표를 HTML 트리로 보고, 정답 트리와 예측 트리 사이의 **트리 편집 거리**를 잰다.
+
+$$
+\text{TEDS}(T_a, T_b) = 1 - \frac{\text{EditDist}(T_a, T_b)}{\max(\lvert T_a \rvert, \lvert T_b \rvert)}
+$$
+
+- $$\lvert T \rvert$$는 트리의 노드 수다.
+- **TEDS-S**는 칸 글자를 무시하고 구조만 비교한다.
+- **TEDS**는 글자까지 같이 본다.
+
+예를 들어 정답 표가 노드 40개인데, 예측에서 `colspan` 하나가 틀려 칸 노드 2개를 고쳐야 한다고 하자.
+
+$$
+\text{TEDS-S} = 1 - \frac{2}{40} = 0.95
+$$
+
+칸 2개만 틀려도 5점이 깎인다. 실무 감각으로는 이 2개가 치명적일 수 있다. 머리글 병합 하나가 밀리면 그 아래 값 전체가 다른 머리글에 붙기 때문이다. TEDS 숫자가 높아 보여도 방심하면 안 되는 이유다.
+
+## 실험 결과
+
+### 1) VLM에게 좌표를 묻지 마라
+
+<Figure src={image3table3backbone} alt='PRISM Table 3 - 백본 비교' caption='Table 3. 힌디어 표 100개에서 행·열 상자 검출 성능.' source={'원 논문'} width="text" />
+
+이 논문에서 내가 가장 중요하게 본 표다. **Qwen-2.5-VL에게 프롬프트로 행·열 상자 좌표를 내게 하면 mAP50이 15.2에 그친다.** DETR은 85.8이다. 행·열 개수를 SPRINT로 미리 알려 줘도(Qwen + SPRINT) 14.3으로 오히려 떨어진다.
+
+논문 표현으로는 "일반적인 멀티모달 추론은 정밀한 기하 구조 추정에 충분하지 않다." VLM은 표가 무슨 뜻인지는 잘 알지만, 선이 정확히 몇 픽셀에 있는지는 잘 모른다.
+
+### 2) 다국어 표 구조 정확도
+
+<Figure src={image4table7multilingual} alt='PRISM Table 7 - 12개 언어 TEDS-S' caption='Table 7. CUSTARD(12개 언어, 1,215개 표)에서 TEDS-S.' source={'원 논문'} width="text" />
+
+12개 언어 모두에서 PRISM이 가장 높다. 평균은 85.5로, DELTA(80.6)보다 4.9점 높다. 펀자브어는 MTL-TabNet 51.5에서 82.8로 31점 넘게 오른다. 반면 영어 벤치마크(FinTabNet, PubTabNet)에서는 기존 최고 수준과 비슷하다. 영어 성능을 희생하지 않았다는 뜻이다.
+
+### 3) 구조가 좋아지면 추론도 좋아진다
+
+<Figure src={image5table10ctr} alt='PRISM Table 10 - 표 추론 ANLS' caption='Table 10. TRIFLE에서 복잡한 표 질의응답(ANLS).' source={'원 논문'} width="text" />
+
+같은 질문을 두 방식으로 풀었다.
+
+- 표 그림을 VLM에 바로 넣는 방식: 가장 좋은 Qwen3-VL-8B가 46.8이다.
+- PRISM으로 표를 먼저 복원하고 글자 LLM에 넣는 방식: Qwen-3-8B가 59.7이다.
+
+**같은 8B급인데 13점 차이**가 난다. 정답 표를 넣으면(Skyline) 84.8까지 오른다. 남은 25점은 표 복원 품질에 달렸다는 뜻이다.
+
+## 좋았던 점과 아쉬운 점
+
+**좋았던 점**
+- "VLM에게 좌표를 맡기지 마라"를 숫자(15.2 vs 85.8)로 보여 준다.
+- 물리·논리가 충돌하면 물리를 따른다는 **우선순위 규칙**이 명확하다. 구현할 때 고민할 게 줄어든다.
+- 마스킹 학습이 단순해서 바로 따라 할 수 있다.
+
+**아쉬운 점**
+- 논리 구조 모듈(SPRINT)은 기존 것을 그대로 썼다. 두 단 머리글 같은 어려운 병합에서 SPRINT가 얼마나 맞는지는 따로 나와 있지 않다.
+- 최종 TEDS(글자 포함)는 OCR 품질에 크게 좌우된다. 논문도 한계로 적었다. Tesseract와 EasyOCR만 바꿔도 힌디어가 56.0에서 73.8로 바뀐다.
+- 스캔 문서 중심이다. 글자층이 살아 있는 디지털 PDF 실험은 없다.
+
+## 업무에 어떻게 적용할까
+
+우리 문서는 이 논문보다 **유리한 조건**이다. 약관 PDF는 디지털로 만든 문서라서 두 가지를 이미 갖고 있다.
+
+1. **괘선 좌표**: PDF 안의 선 그리기 명령에서 행·열 경계를 픽셀이 아니라 **정확한 좌표**로 얻는다. SPECTRUM이 학습으로 추정하는 것을 우리는 공짜로 얻는다.
+2. **글자층**: 글자마다 위치가 있다. OCR이 필요 없다. PRISM의 마지막 한계(OCR 품질)도 사라진다.
+
+그래서 우리 흐름은 이렇게 바꿀 수 있다.
+
+```
+[PDF 쪽]
+   │
+ ① 물리 구조 (규칙)    PDF 선 좌표 → 행·열 경계 → 빈 격자
+   │
+ ② 논리 구조 (Qwen)    표 그림 → 병합 관계만 (OTSL 같은 짧은 형식)
+   │
+ ③ 격자 맞춤 (규칙)    ②를 ①에 얹기, 충돌하면 ① 우선
+   │
+ ④ 글자 채우기 (규칙)  칸 좌표 안의 PDF 글자층 글자
+   │
+[칸 단위 표] → 최종 행 추출
+```
+
+구체적인 예로 앞서 말한 두 단 머리글 표를 보자.
+
+| 급부명 | 지급금액 (1년 미만) | 지급금액 (1년 이상) |
+|---|---|---|
+| 암 진단 | 50% | 100% |
+
+- ①에서 PDF 선으로 3열 × 3행 격자를 만든다. 열 경계 x좌표 3개가 확정된다.
+- ②에서 Qwen은 "1행 2열이 2칸 병합, 1행 1열이 2줄 병합"만 말하면 된다. 좌표는 말하지 않는다.
+- ③에서 Qwen이 "1행 2열이 **3칸** 병합"이라고 잘못 말했다고 하자. 그런데 ①의 격자에는 2열 오른쪽에 세로선이 없고 3열 오른쪽에만 있다. 이렇게 물리 증거와 다르면 물리 쪽을 따라 고친다.
+- ④에서 '1년 미만'은 그 칸 좌표 안에 있는 글자층 글자로 채운다. 모델이 글자를 옮겨 적지 않으니 'Ⅰ/I' 같은 글자 오류도 없다.
+
+## Qwen4에서 무엇을 켜고, 어떻게 돌릴까
+
+지금 운영하는 모델은 Qwen4-35B-A3B(FP8)이고 vLLM으로 서빙한다. 이 논문 기준으로 바꿀 점은 다음과 같다.
+
+| 항목 | 지금 | 제안 | 이유 |
+|---|---|---|---|
+| Qwen에게 맡기는 일 | 칸 좌표 + 병합 + 글자 전부 | **병합 관계만** | Table 3: VLM 좌표 mAP50 15.2 |
+| 출력 형식 | 칸 JSON (행·열 번호, span, 글자) | OTSL 같은 짧은 태그열 | 출력이 짧아지면 JSON 깨짐도 줄어든다 |
+| 디코딩 | 자유 생성 | vLLM **structured outputs**(JSON 스키마 또는 정규식 제약) | 지금 12% 나는 JSON 깨짐을 형식 수준에서 막는다 |
+| 생각 모드 | `enable_thinking: false` | 유지. 다만 **물리·논리 충돌이 난 표만** 다시 보낼 때 켜 보기 | 전부 켜면 느리고, 충돌 표는 소수다 |
+| 입력 | 쪽 전체 그림 | 표 영역만 자른 그림 + "열 경계 N개" 힌트 | 그림 토큰이 줄고, 개수 힌트로 병합 판단이 쉬워진다 |
+
+조심할 점도 하나 있다. 논문의 Qwen + SPRINT 결과(14.3)를 보면, **개수 힌트를 준다고 좌표 추정이 좋아지지는 않는다.** 그러니 힌트는 "병합 판단"에만 쓰고 좌표는 끝까지 PDF에서 가져와야 한다.
+
+다음 실험으로는 같은 표본에서 칸 JSON 방식과 "PDF 격자 + Qwen 병합만" 방식을 나란히 돌려, 최종 행 일치율(84%)이 얼마나 오르는지 볼 생각이다.
+
+---
+
+*이 글의 수치는 모두 논문에 보고된 값이며, 직접 재현한 결과는 아니다. 그림과 표는 원 논문(arXiv 2611.39900)에서 가져왔다.*

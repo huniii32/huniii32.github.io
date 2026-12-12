@@ -1,0 +1,100 @@
+---
+title: '미디어 배치 시연'
+description: '본문, 표, 수식, 코드와 이미지·동영상 컴포넌트의 폭과 동작을 확인하는 개발용 예시입니다.'
+date: 2026-12-11
+category: ai-tools
+tags:
+  - media-demo
+draft: true
+math: true
+cover: ./media/motion-poster.png
+coverAlt: 청록색 바탕 위에서 주황색 사각형이 움직이는 짧은 시연 영상의 포스터
+sources:
+  - title: 'Big Buck Bunny — Blender Foundation (CC BY 3.0)'
+    url: https://peach.blender.org/about/
+review:
+  status: unreviewed
+---
+import Figure from '../../../../components/blog/Figure.astro';
+import Video from '../../../../components/blog/Video.astro';
+import YouTube from '../../../../components/blog/YouTube.astro';
+import Gallery from '../../../../components/blog/Gallery.astro';
+import Summary from '../../../../components/blog/Summary.astro';
+import Term from '../../../../components/blog/Term.astro';
+import Callout from '../../../../components/blog/Callout.astro';
+import motionDemo from './media/motion-demo.mp4';
+import motionPoster from './media/motion-poster.png';
+import earlyFrame from './media/frame-early.png';
+import lateFrame from './media/frame-late.png';
+
+<Summary>
+
+- 미디어는 <code>text</code>, <code>wide</code>, <code>full</code> 세 폭으로 배치할 수 있습니다.
+- 그림은 로컬 이미지를 최적화해 표시하고 원본 확대는 기본 <code>&lt;dialog&gt;</code>를 씁니다.
+- 시연 영상은 직접 만든 무음 파일이며, 움직임 줄이기 설정에서는 자동 재생하지 않습니다.
+
+</Summary>
+
+## 용어와 보충
+
+<Term name="CLS">
+
+이미지와 영상의 크기를 미리 잡아 두어 로딩 중 글이 밀리는 현상을 줄이는 지표입니다.
+
+</Term>
+
+<Callout type="check">
+
+화면 폭을 375px로 줄인 뒤 wide와 full 미디어, 표에 가로 넘침이 생기지 않는지 확인해 보세요.
+
+</Callout>
+
+## 본문 폭과 수식
+
+일반적인 설명과 짧은 그림은 본문 폭에 맞춥니다. 다음 관계식은 KaTeX로 미리 렌더링됩니다.
+
+$$
+\text{source pixels} \geq \text{display pixels} \times \text{device pixel ratio}
+$$
+
+## 넓은 아키텍처 그림
+
+<Figure src={motionPoster} alt="청록색 바탕에 주황색 블록이 놓인 시연 영상 포스터" caption="wide 폭과 네이티브 확대 보기" width="wide" zoom />
+
+wide는 본문보다 넓게 표시되며, 목차는 본문 위에 있어 그림과 겹치지 않습니다.
+
+## 표와 코드
+
+| 보기 | 권장 상황 | 동작 |
+|---|---|---|
+| text | 표와 기본 그림 | 본문 안에 맞춤 |
+| wide | 구조도와 큰 표 이미지 | 최대 약 1100px |
+| full | 가끔 쓰는 파노라마 | 화면 폭에 맞춤 |
+
+```ts
+const displayWidth = Math.min(sourceWidth, viewportWidth);
+const keepRatio = true;
+```
+
+## 무음 동영상
+
+<Video src={motionDemo} poster={motionPoster} caption="ffmpeg-static으로 직접 만든 2초 무음 도형 시연" source="프로젝트 내부 생성 파일" width="wide" loop />
+
+## 장면 비교
+
+<Gallery cols={2} width="wide">
+  <Figure src={earlyFrame} alt="영상 초반에 주황색 블록이 왼쪽에 있는 모습" caption="초반 프레임" />
+  <Figure src={lateFrame} alt="영상 후반에 주황색 블록이 오른쪽에 있는 모습" caption="후반 프레임" />
+</Gallery>
+
+## YouTube 개인정보 보호 재생
+
+아래 썸네일은 클릭 전까지 외부 동영상 iframe을 만들지 않습니다. 재생을 선택하면 youtube-nocookie.com 플레이어가 로드됩니다.
+
+영상은 Blender Foundation의 Big Buck Bunny 예시이며, 이 작품의 [공식 소개와 CC BY 3.0 라이선스](https://peach.blender.org/about/)를 확인할 수 있습니다.
+
+<YouTube id="aqz-KE-bpKQ" caption="Big Buck Bunny 공개 라이선스 데모" start={0} width="wide" />
+
+## 화면 폭 시연
+
+<Figure src={motionPoster} alt="전체 화면 폭으로 배치한 청록색과 주황색 시연 포스터" caption="full 폭 예시" width="full" zoom />

@@ -1,0 +1,15 @@
+---
+type Width = 'text' | 'wide' | 'full';
+interface Props {
+  cols?: 2 | 3 | 4;
+  width?: Width;
+}
+
+const { cols = 2, width = 'text' } = Astro.props;
+if (![2, 3, 4].includes(cols)) throw new Error('<Gallery> cols must be 2, 3, or 4.');
+if (!['text', 'wide', 'full'].includes(width)) throw new Error('<Gallery> width must be text, wide, or full.');
+---
+
+<div class={'article-gallery article-gallery--' + width} style={'--gallery-cols: ' + cols}>
+  <slot />
+</div>

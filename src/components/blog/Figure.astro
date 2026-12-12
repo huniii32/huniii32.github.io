@@ -1,0 +1,57 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+type Width = 'text' | 'wide' | 'full';
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  source?: string;
+  width?: Width;
+  zoom?: boolean;
+}
+
+const { src, alt, caption, source, width = 'text', zoom = false } = Astro.props;
+if (!alt?.trim()) throw new Error('<Figure> requires non-empty alt text.');
+if (!['text', 'wide', 'full'].includes(width)) throw new Error('<Figure> width must be text, wide, or full.');
+const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), src.width])];
+---
+
+<figure class={'article-media article-media--' + width}>
+  <div class="article-media__frame">
+    <Picture
+      src={src}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
+      loading="lazy"
+      decoding="async"
+      class="article-media__image"
+    />
+  </div>
+  {zoom && <button class="article-media__zoom" type="button" data-image-zoom aria-label={'원본 이미지 확대: ' + alt}>원본 크게 보기</button>}
+  {caption && (
+    <figcaption class="article-media__caption">
+      <span>{caption}</span>
+      {source && <span class="article-media__source">출처: {source}</span>}
+    </figcaption>
+  )}
+  {zoom && (
+    <dialog class="article-image-dialog" aria-label={'이미지 확대: ' + alt}>
+      <form method="dialog"><button type="submit">닫기</button></form>
+      <img src={src.src} alt={alt} width={src.width} height={src.height} />
+    </dialog>
+  )}
+</figure>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const trigger = target.closest('[data-image-zoom]');
+    const dialog = trigger?.closest('.article-media')?.querySelector('dialog');
+    if (dialog instanceof HTMLDialogElement) dialog.showModal();
+  });
+</script>

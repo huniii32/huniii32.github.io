@@ -1,0 +1,13 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+if (!name?.trim()) throw new Error('<Term> requires a non-empty name.');
+---
+
+<aside class="learning-term" aria-label={'용어 풀이: ' + name}>
+  <strong>{name}</strong>
+  <div><slot /></div>
+</aside>

@@ -1,0 +1,34 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BlogArticle from '../../layouts/BlogArticle.astro';
+import { categories, getPosts } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => {
+    const [category, ...slugParts] = post.id.split('/');
+    return {
+      params: { category, slug: slugParts.join('/') },
+      props: {
+        post,
+        previous: posts[index + 1],
+        next: posts[index - 1],
+      },
+    };
+  });
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  previous?: CollectionEntry<'posts'>;
+  next?: CollectionEntry<'posts'>;
+}
+
+const { post, previous, next } = Astro.props;
+const { Content, headings } = await render(post);
+const categoryName = categories.find((item) => item.slug === post.data.category)?.name ?? post.data.category;
+---
+
+<BlogArticle post={post} categoryName={categoryName} headings={headings} previous={previous} next={next}>
+  <Content />
+</BlogArticle>

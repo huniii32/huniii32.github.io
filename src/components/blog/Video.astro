@@ -1,0 +1,60 @@
+---
+import type { ImageMetadata } from 'astro';
+
+type Width = 'text' | 'wide' | 'full';
+interface Props {
+  src: string;
+  poster: ImageMetadata | string;
+  caption?: string;
+  source?: string;
+  width?: Width;
+  loop?: boolean;
+}
+
+const { src, poster, caption, source, width = 'text', loop = false } = Astro.props;
+if (!src?.trim()) throw new Error('<Video> requires a video src.');
+if (!poster || (typeof poster === 'string' && !poster.trim())) throw new Error('<Video> requires a poster.');
+if (!['text', 'wide', 'full'].includes(width)) throw new Error('<Video> width must be text, wide, or full.');
+const posterSrc = typeof poster === 'string' ? poster : poster.src;
+// shortcut: a poster URL uses 16:9, pass an imported image to preserve other ratios.
+const ratio = typeof poster === 'string' ? '16 / 9' : poster.width + ' / ' + poster.height;
+---
+
+<figure class={'article-media article-media--' + width}>
+  <div class="article-media__frame article-media__video-frame">
+    <video
+      src={src}
+      poster={posterSrc}
+      controls
+      preload="none"
+      loop={loop}
+      muted={loop}
+      playsinline
+      data-loop={loop ? '' : undefined}
+      style={'aspect-ratio: ' + ratio}
+    ></video>
+  </div>
+  {caption && (
+    <figcaption class="article-media__caption">
+      <span>{caption}</span>
+      {source && <span class="article-media__source">출처: {source}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<script>
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const updateLoopVideos = () => {
+    document.querySelectorAll<HTMLVideoElement>('video[data-loop]').forEach((video) => {
+      if (motionPreference.matches) {
+        video.autoplay = false;
+        video.pause();
+      } else {
+        video.autoplay = true;
+        void video.play().catch(() => {});
+      }
+    });
+  };
+  updateLoopVideos();
+  motionPreference.addEventListener('change', updateLoopVideos);
+</script>
