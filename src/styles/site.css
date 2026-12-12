@@ -168,7 +168,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 
 .category-art { min-width: 0; margin: 0; }
 .category-art-image { display: block; overflow: hidden; background: var(--surface); }
-.category-art img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.category-art img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
 .category-art figcaption { margin-top: 7px; color: var(--muted); font-size: var(--text-caption); line-height: 1.5; }
 .category-art figcaption a { text-decoration: underline; text-underline-offset: 2px; }
 

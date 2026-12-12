@@ -55,7 +55,7 @@ const coverWidths = [...new Set([Math.min(640, cover.width), Math.min(960, cover
   <main id="main" class="blog-post">
     <header class="blog-post__header">
       <p class="blog-post__category"><a href={'/' + category + '/'}>{categoryName}</a></p>
-      <h1 class="blog-post__title">{title}</h1>
+      <h1 class="blog-post__title" data-pagefind-meta="title">{title}</h1>
       <p class="blog-post__description">{description}</p>
       <p class="blog-post__meta">
         <time datetime={date.toISOString()}>{dateText}</time>

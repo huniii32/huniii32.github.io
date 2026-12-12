@@ -57,6 +57,6 @@ Keep each committed MP4/WebM at or below 10 MB. `npm run check:media` reports la
 
 - RSS remains at `/feed.xml`; the sitemap is generated during the Astro build and listed from `/robots.txt`.
 - Comments use Giscus only after its repository and category IDs are configured. Enable GitHub Discussions, create/select the discussion category, then use [giscus.app](https://giscus.app) to obtain the values for `siteConfig.giscus` in `src/config.ts`. They are intentionally blank until configured.
-- `.github/workflows/deploy.yml` builds and deploys only on pushes to `astro-renewal`; manual runs are also restricted to that branch. It uses the `github-pages` environment. The workflow file alone does not change the repository’s Pages source setting.
+- `.github/workflows/deploy.yml` builds and deploys only on pushes to `astro-renewal`. It uses the `github-pages` environment. To rerun a prior workflow, open its Actions run and choose **Re-run all jobs**; to start a new run, push to `astro-renewal`. The workflow file alone does not change the repository’s Pages source setting.
 
 After review, switch the repository’s **Settings → Pages → Build and deployment → Source** to **GitHub Actions**, then allow `astro-renewal` for the `github-pages` environment. To roll back, set Pages back to **Deploy from a branch**, select `main` and `/(root)`, and leave the legacy Jekyll site on `main` in place. No Jekyll content is deleted as part of the Astro implementation.

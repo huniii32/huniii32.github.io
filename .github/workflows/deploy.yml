@@ -3,7 +3,6 @@ name: Deploy Astro to GitHub Pages
 on:
   push:
     branches: [astro-renewal]
-  workflow_dispatch:
 
 permissions:
   contents: read

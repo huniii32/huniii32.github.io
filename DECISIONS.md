@@ -28,7 +28,7 @@ Design dials from the taste review: **VARIANCE 6 · MOTION 4 · DENSITY 3**. The
 
 ## Rollout and rollback
 
-The deploy workflow listens only to `astro-renewal` pushes and manual runs on that branch, and requests only read access for checkout/build plus Pages deployment permissions for the deploy job. Repository Pages settings remain a human-controlled switch after review. Once approved, set the Pages source to **GitHub Actions** and allow `astro-renewal` in the `github-pages` environment. To restore service, switch Pages back to the existing `main` branch at `/(root)`; do not merge or rewrite `main` as part of rollback.
+The deploy workflow listens only to pushes to `astro-renewal`, and requests only read access for checkout/build plus Pages deployment permissions for the deploy job. Rerun an existing Actions run from its run page, or push to `astro-renewal` to start a new one. Repository Pages settings remain a human-controlled switch after review. Once approved, set the Pages source to **GitHub Actions** and allow `astro-renewal` in the `github-pages` environment. To restore service, switch Pages back to the existing `main` branch at `/(root)`; do not merge or rewrite `main` as part of rollback.
 
 ## Review points
 
