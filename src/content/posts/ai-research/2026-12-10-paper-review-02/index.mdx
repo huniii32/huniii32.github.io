@@ -259,7 +259,26 @@ MMLongBench-Doc에서 SFT baseline의 $$\Delta_{pag}$$는 1.2점, DocSEAM은 0.8
 3. 후보 규칙을 하나씩 추가해 비교한다. 예를 들면 열 경계 정렬 오차, 경계 사이 본문 유무, 반복 머리글 제거 조건이다. 매번 하나의 변경만 적용하면 어떤 조건이 이득을 줬는지 알 수 있다.
 4. 평가용 쌍에서 기존 방식과 후보의 precision, recall, F1 및 **잘못 합친 표 수**를 비교한다. 실제 운영 기준은 데이터에 맞게 정하되, 예시 중단 기준으로 “F1이 기존보다 개선되고 잘못 합친 표 수는 늘지 않을 때만 채택”을 쓸 수 있다. 기준을 만족하지 않으면 가장 자주 틀린 경계 유형을 보강해 다시 측정한다.
 
-아래 짧은 프로그램은 논문의 gate 편향, softmax, value 가중합만 Python 3 표준 라이브러리로 계산한다. 비전 인코더, 학습된 DocSEAM 층, 다중 head, 언어 모델 디코더는 구현하지 않으므로 DocSEAM 재현 모델은 아니다.
+아래 결과는 논문의 gate 편향, softmax, value 가중합만 Python 3 표준 라이브러리로 계산한 설명용 예다. 비전 인코더, 학습된 DocSEAM 층, 다중 head, 언어 모델 디코더는 구현하지 않으므로 DocSEAM 재현 모델은 아니다.
+
+### 계산 결과
+
+<table class="example-result">
+  <caption>중앙 페이지 query가 세 페이지 토큰에 주는 attention</caption>
+  <thead><tr><th scope="col">항목</th><th scope="col">Gate 전</th><th scope="col">Gate 후</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">이전 페이지 가중치</th><td class="num">50.3490%</td><td class="num">66.3081%</td></tr>
+    <tr><th scope="row">중앙 페이지 가중치</th><td class="num">24.8255%</td><td class="num">33.3583%</td></tr>
+    <tr><th scope="row">다음 페이지 가중치</th><td class="num">24.8255%</td><td class="num">0.3336%</td></tr>
+    <tr><th scope="row">Logits (이전·중앙·다음)</th><td>(0.707107, 0, 0)</td><td>(0.687006, 0, −4.605170)</td></tr>
+    <tr><th scope="row">중앙 query head 출력</th><td>(1.255235, 1.000000)</td><td>(1.659745, 0.669753)</td></tr>
+  </tbody>
+</table>
+
+gate를 적용하면 다음 페이지의 가중치는 24.8255%에서 0.3336%로 크게 줄고, 중앙 토큰의 attention 출력 벡터도 달라진다. 이 값은 gate 동작을 보여 주는 toy 예시이지 학습된 모델의 측정 결과가 아니다.
+
+<details class="example-code">
+<summary>Python 코드 보기</summary>
 
 ```python
 import math
@@ -325,15 +344,6 @@ assert all(abs(a - b) < 1e-6 for a, b in zip(
     gate_output, (1.6597454321, 0.6697529194)
 ))
 ```
-
-예상 출력:
-
-```text
-no gate weights: (0.50349, 0.248255, 0.248255)
-no gate output: (1.255235, 1.0)
-gated logits: (0.687006, 0.0, -4.60517)
-gated weights: (0.663081, 0.333583, 0.003336)
-gated output: (1.659745, 0.669753)
-```
+</details>
 
 자기 데이터에 적용할 때는 경계 토큰의 $$q,k,v$$와 gate 값을 실제 모델에서 추출해 위 계산에 넣고, 논문 수치와 toy 수치를 섞지 않는다. 입력 숫자를 바꾸면 마지막 두 assert의 기대값과 예상 출력을 새 계산 결과에 맞춰 함께 갱신한다. 병합 작업에서는 모델 내부 벡터 대신 후보 표쌍별 경계 특징과 정답 레이블을 입력으로 삼아 같은 평가셋에서 비교한다. 사용할 지표와 허용 가능한 오병합 수를 먼저 정하고, 평가셋에서 기존 방식보다 나아졌을 때만 바꾼다.

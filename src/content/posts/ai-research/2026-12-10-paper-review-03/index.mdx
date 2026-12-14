@@ -225,7 +225,26 @@ $$
 
 ## 작은 적용: 승인과 롤백을 직접 계산하기
 
-실제 적용에서는 고정된 표 하나를 기준으로 자른 조각의 좌표, 변하지 않은 참조 이미지, 각 파싱 후보의 랭커 점수, 게이트 결과를 기록한다. 아래 프로그램은 이 결정 규칙만 계산한다. 이미지 자르기, 파서, VC-Gate, VC-Ranker 모델을 흉내 내지 않으며, 입력 점수는 앞 절에서 정의한 가상 예시다.
+실제 적용에서는 고정된 표 하나를 기준으로 자른 조각의 좌표, 변하지 않은 참조 이미지, 각 파싱 후보의 랭커 점수, 게이트 결과를 기록한다. 아래 결과는 이 결정 규칙만 계산한 가상 예시다. 이미지 자르기, 파서, VC-Gate, VC-Ranker 모델을 흉내 내지 않는다.
+
+### 결정 결과
+
+<table class="example-result">
+  <caption>표 조각 수정과 전체 표 병합의 채택 기준 (δ = 0.05)</caption>
+  <thead><tr><th scope="col">단계</th><th scope="col">점수 비교</th><th scope="col">판정</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Enhance</th><td class="num">0.69 &gt; 0.65</td><td>수락 · 현재 0.69</td></tr>
+    <tr><th scope="row">VC-Gate</th><td class="num">0</td><td>Correct 진행</td></tr>
+    <tr><th scope="row">Correct 1</th><td class="num">0.75 &gt; 0.74</td><td>수락 · 현재 0.75</td></tr>
+    <tr><th scope="row">Correct 2</th><td class="num">0.80 = 0.80</td><td>거절 · 0.75 유지</td></tr>
+    <tr><th scope="row">Merge</th><td class="num">0.70 = 0.70</td><td>거절 · 원래 표 유지</td></tr>
+  </tbody>
+</table>
+
+첫 조각 `(0, 0, 120, 40)`은 원본 조각과 비교하고, 합친 표는 전체 원본과 비교한다. Correct 1에서 승인된 0.75가 보존된다. 두 동점 후보는 엄격한 초과 조건을 통과하지 못해 거절되며, 마지막 병합의 0.70은 전체 원본 점수 0.65에 여유폭을 더한 임계값과 같다.
+
+<details class="example-code">
+<summary>Python 코드 보기</summary>
 
 ```python
 from decimal import Decimal as D
@@ -293,17 +312,7 @@ merge_relation = "=" if merged_score == merge_threshold else (">" if merged_scor
 merge_action = "accept" if merge_accepted else "reject"
 print(f"Merge: {show(merged_score)} {merge_relation} {show(merge_threshold)} -> {merge_action}; final={final_output}")
 ```
-
-예상 출력:
-
-```text
-safe piece: (0, 0, 120, 40); reference: I1_ref (unchanged)
-Enhance: 0.69 > 0.65 -> accept
-VC-Gate=0 -> run Correct
-Correct 1: 0.75 > 0.74 -> accept
-Correct 2: 0.80 = 0.80 -> reject; rollback to 0.75
-Merge: 0.70 = 0.70 -> reject; final=Y_base
-```
+</details>
 
 자기 표로 바꿀 때는 `piece1`, 게이트 출력, 랭커 점수를 실제 파이프라인 값으로 교체한다. 입력값을 바꾸면 toy 값에 종속된 `assert`의 기대 결과도 함께 갱신하거나 제거하고, 새 표에 맞는 기대값을 작성해야 한다. 이 프로그램은 결정 분기를 점수에 따라 출력하므로 예제와 다른 입력에서도 동작 설명은 유지된다. `δ=0.05`와 Correct 최대 3회는 논문 설정이므로 실제 평가에서는 검증 자료에서 임계값을 정하고 시험 전에 고정한다. VC-Gate와 VC-Ranker가 없다면 규칙이나 자체 점수는 **대체 지표**일 뿐, 논문의 DEC 재현이라고 부를 수 없다. 멈춤 기준은 게이트가 충분하다고 판단함, 수정 후보 거절/기권, 오류가 더 진단되지 않음, 또는 최대 수정 횟수 도달이다. 평가 때는 평균 TEDS뿐 아니라 원래보다 나빠진 표 비율도 함께 기록한다.
 
