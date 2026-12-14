@@ -2,6 +2,7 @@
 title: "[논문 리뷰] DEC: 다시 학습하지 않고 표 파서를 고치는 법 (Decompose–Enhance–Correct)"
 description: 'From Diagnosis to Correction: Benchmarking and Improving Real-World Table Parsing (arXiv 2608.09842)'
 date: 2026-12-10
+updated: 2026-12-14
 category: ai-research
 tags:
   - paper-review
@@ -36,7 +37,7 @@ import image5table4routing from './media/table4-routing.png';
 이 논문이 마음에 든 이유는 두 가지다.
 
 1. **모델을 다시 학습하지 않는다.** 이미 돌고 있는 파서를 얼려 둔 채 바깥에서 고친다.
-2. 고치는 역할(controller)로 **Qwen3.5-35B-A3B**를 썼다. 지금 우리가 운영하는 모델(Qwen4-35B-A3B)과 같은 체급이다. 논문 숫자를 우리 상황에 대입해 보기 좋다.
+2. 고치는 역할(controller)과 파서, 품질 판정기를 분리해 어떤 단계가 결과를 바꿨는지 추적할 수 있다.
 
 ## 한 줄 요약
 
@@ -81,18 +82,37 @@ g_\eta(Y \mid I) = G_\eta\big(I, \rho(Y)\big) \in \{0, 1\}, \qquad
 s_\omega(Y \mid I) = S_\omega\big(I, \rho(Y)\big)
 $$
 
+여기서 $$g_\eta$$는 결과가 충분한지 보는 별도 학습 게이트이고, $$s_\omega$$는 같은 원본 $$I$$에 대한 렌더링의 상대 일관성 점수다. 논문 §4.2의 Eq. (1)–(2)처럼 게이트와 랭커는 역할이 다르다. 랭커 점수가 반드시 실제 정답률이나 확률이라는 뜻은 아니다.
+
 새 후보 $$\tilde{Y}$$를 받아들일지는 다음 식으로 정한다.
 
 $$
 \text{Accept}(\tilde{Y}, Y \mid I) = \mathbb{I}\big[\, s_\omega(\tilde{Y} \mid I) > s_\omega(Y \mid I) + \delta \,\big], \quad \delta = 0.05
 $$
 
-핵심은 $$\delta$$다. **조금 나아진 것으로는 바꾸지 않는다.** 예를 들어 지금 결과 점수가 0.71이라고 하자.
+핵심은 $$\delta$$다. **조금 나아진 것으로는 바꾸지 않는다.** 다음 수치는 계산을 보여 주기 위한 가상 랭커 점수이며 논문 실험의 개별 표 점수가 아니다. 현재 점수가 0.71이면 경계는 `0.71 + 0.05 = 0.76`이다.
 
 - 후보 0.74 → $$0.74 > 0.76$$이 아니므로 **거절**, 지금 결과 유지
 - 후보 0.78 → $$0.78 > 0.76$$이므로 **수락**
 
-왜 이렇게까지 보수적일까? 판정기도 틀린다. 점수 차가 작으면 진짜 개선인지 잡음인지 구별이 안 된다. 그래서 확실히 나아졌을 때만 바꾼다. 실제로 이 장치가 얼마나 중요한지는 뒤의 결과(Table 3b)에서 숫자로 나온다.
+후보가 0.76과 **같아도** 부등호가 엄격한 `>`이므로 거절된다. 거절하면 현재 승인 결과로 되돌아간다. 판정기도 틀릴 수 있어 여유폭을 둔 것이다. 실제로 이 장치가 얼마나 중요한지는 뒤의 결과(Table 3b)에 나온다.
+
+### Figure 3을 따라가는 작은 표 예
+
+전체 경로를 보기 위해 120×80px짜리 가상 표를 생각하자. 이 예의 파서 출력은 4행×3열이고, 두 번째와 세 번째 행 사이 `y=40`에 빈 띠가 있어 그곳에서만 자를 수 있다고 가정한다.
+
+| 변수 | 모양/크기 | 예시 값 |
+|---|---|---|
+| 원본 $$I$$ | 이미지 120×80px | 네 행, 세 열 |
+| $$I_1^{ref}, I_2^{ref}$$ | 각각 120×40px | `y=0..40`, `y=40..80` 안전 분할 |
+| 블록 파서 결과 $$Y_{k,C}^{(t)}$$ | 블록당 HTML, 예시 2×3 | 첫 블록 첫 행이 잘못 `colspan=3` |
+| $$\rho(Y)$$ | 원본 블록과 같은 120×40px 렌더 | 점수 비교용 이미지 |
+
+먼저 `split_table`이 행이나 병합 칸을 가르지 않고 두 조각을 만든다(`K=2`, §4.3.1, Eq. (3)). 첫 조각의 원본 참조 이미지는 계속 고정한다. Enhance가 작업 사본에 흐린 세로 경계 보조선을 얹어 얼린 파서에 다시 넣었더니, 예시 랭커 점수가 `0.60 → 0.69`로 변했다고 하자. 이 비교는 보조선이 그어진 사본과 하지 않고 **변하지 않은 $$I_1^{ref}$$**를 렌더 결과와 비교한다(§4.3.2, Eq. (4)–(5)).
+
+계산은 `0.69 > 0.60 + 0.05 = 0.65`이므로 통과한다. 그래도 VC-Gate가 `0`을 반환하면 Correct로 이어진다. 진단은 첫 행 병합 오류를 지적하고, 수정 후보가 `0.75`를 받았다고 하자. `0.75 > 0.69 + 0.05 = 0.74`이므로 승인한다. 다음 후보 `0.80`은 경계 `0.75 + 0.05 = 0.80`과 **동점**이라 거절하고 직전 `0.75`로 롤백한다. 이게 논문의 Eq. (2)에 있는 엄격한 경계와 Eq. (6)의 수정 흐름이다.
+
+두 블록을 OTSL로 맞춰 합친 후에는 다시 전체 원본을 기준으로 검사한다(§4.4, Eq. (7)–(8)). 가상 점수 `s(Y_base|I)=0.65`, `s(Y_merge|I)=0.70`이면 `0.70 > 0.65+0.05`는 거짓이다. 따라서 각 조각 안에서 수정이 통과했더라도 최종 합본은 버리고 처음 전체 표 결과 $$Y_{base}$$를 돌려준다. 블록별 통과가 합본의 통과를 보장하지 않는 경계 사례다.
 
 ### 1단계 Decompose: 큰 표를 안전하게 자른다
 
@@ -144,13 +164,13 @@ $$
 Y_{merge} = \psi_{O \to H}\Big(\mathcal{M}_{OTSL}\big(\{\psi_{H \to O}(Y_k^{final})\}_{k=1}^{K}; \mathcal{P}\big)\Big)
 $$
 
-그리고 합친 결과가 **처음 결과보다 나을 때만** 쓴다.
+합친 결과를 채택할지는 **전체 표의 VC-Ranker 점수**로 결정한다.
 
 $$
 Y^* = \begin{cases} Y_{merge}, & \text{Accept}(Y_{merge}, Y_{base} \mid I) = 1 \\ Y_{base}, & \text{otherwise} \end{cases}
 $$
 
-즉 최악의 경우에도 원래 결과로 돌아간다. **DEC를 붙여서 나빠지는 일을 구조적으로 막는다.**
+분할한 표의 최종 선택은 전체 이미지 $$I$$를 기준으로 한 동일한 엄격한 비교다. 즉 `sω(Y_merge|I) > sω(Y_base|I) + δ`일 때만 합본을 쓰고, 그 밖에는 $$Y_{base}$$로 돌아간다. 다만 VC-Ranker 점수가 올라도 정답과 비교한 TEDS는 떨어질 수 있다. 실제로 Table 3(b)에서 VC-Ranker를 쓴 뒤에도 표의 12.65%는 TEDS가 낮아졌다.
 
 ## 실험 결과
 
@@ -203,46 +223,90 @@ $$
 - 전체 개선 폭(+1~2점)은 크지 않다. 어려운 표가 모인 데이터에서 잰 값이라 일반 분포에서의 효과는 따로 봐야 한다.
 - 렌더링 비교는 그림 수준의 비교다. "값이 맞는 머리글에 붙었나" 같은 의미 수준 검증은 다루지 않는다.
 
-## 업무에 어떻게 적용할까
+## 작은 적용: 승인과 롤백을 직접 계산하기
 
-우리에게는 VC-Ranker를 대신할 **더 강한 신호**가 있다. 바로 PDF 글자층이다. 그림끼리 비교하는 대신, 결과 표를 원문 글자·좌표와 맞춰 볼 수 있다.
+실제 적용에서는 고정된 표 하나를 기준으로 자른 조각의 좌표, 변하지 않은 참조 이미지, 각 파싱 후보의 랭커 점수, 게이트 결과를 기록한다. 아래 프로그램은 이 결정 규칙만 계산한다. 이미지 자르기, 파서, VC-Gate, VC-Ranker 모델을 흉내 내지 않으며, 입력 점수는 앞 절에서 정의한 가상 예시다.
 
-| DEC 구성요소 | 우리 쪽 대응 (규칙) |
-|---|---|
-| VC-Gate (받아들일 만한가) | ① 열 수가 행마다 같은가 ② 칸 글자가 PDF 글자층에 다 있는가(포함률) ③ 최종 행 추출이 성공했는가 |
-| VC-Ranker (후보가 더 나은가) | 위 세 점수의 합. 후보가 **여유폭 이상** 높을 때만 교체 |
-| Decompose | 긴 표는 PDF 가로선 기준으로 블록을 나눠 따로 보냄 |
-| Enhance | 표 영역만 자르기, 해상도 올리기, PDF 선 좌표로 흐린 경계에 보조선 그리기 |
-| Correct | 실패 유형(9분류)을 프롬프트에 넣고 진단 → 수정 2단 호출 |
-| 실패 분류 | 우리 오류도 같은 틀로 센다: "머리글 병합 밀림 = 구조/병합 칸 오류", "Ⅰ/I 차이 = 글자/특수기호" |
+```python
+from decimal import Decimal as D
 
-예를 들어 두 단 머리글 표에서 Qwen이 '1년 미만'을 값 자리에 넣었다고 하자.
+DELTA = D("0.05")
 
-1. **Gate**: 최종 행 추출에서 지급금액 칸이 숫자가 아니라 '1년 미만'이다 → 불합격
-2. **Correct-진단**: "구조 / 병합 칸 오류: 2열 머리글이 2칸 병합이어야 하는데 1칸으로 처리됨"
-3. **Correct-수정**: 진단을 넣어 다시 생성
-4. **Ranker**: 새 결과는 지급금액 칸이 모두 숫자이고 글자층 포함률이 0.97 → 0.99로 올랐다 → 여유폭 이상이므로 수락
-5. 반대로 점수가 비슷하거나 떨어지면 **원래 결과를 유지**하고 사람 검토 목록에 올린다
+def accept(candidate_score, current_score):
+    # DEC Eq. (2): strict greater-than, not greater-than-or-equal.
+    return candidate_score > current_score + DELTA
 
-Table 3(b)의 교훈대로 **채점은 Qwen이 아니라 규칙이 한다.** 고치는 모델이 스스로 채점하면 나빠진 표가 13% 남기 때문이다.
+def show(value):
+    return format(value, "f")
 
-## Qwen4에서 무엇을 켜고, 어떻게 돌릴까
+image_size = (120, 80)                 # toy image size in pixels
+safe_split_y = 40                      # toy safe row boundary
+piece1 = (0, 0, image_size[0], safe_split_y)
+reference_view = "I1_ref (unchanged)"
 
-논문 설정이 우리와 거의 같다. 논문은 35B-A3B MoE 모델을 controller로 썼고 **"결정적 디코딩, 추론(reasoning) 끔"**으로 돌렸다. 우리 Qwen4-35B-A3B(FP8, vLLM)에 옮기면 다음과 같다.
+# Toy ranker scores for the same immutable reference image.
+base_piece_score = D("0.60")
+enhanced_piece_score = D("0.69")
+enhance_accepted = accept(enhanced_piece_score, base_piece_score)
+enhance_threshold = base_piece_score + DELTA
+current_score = enhanced_piece_score if enhance_accepted else base_piece_score
 
-| 항목 | 설정 | 이유 |
-|---|---|---|
-| 디코딩 | `temperature: 0` (결정적) | 논문 설정 그대로. 같은 표는 같은 결과가 나와야 전후 비교가 된다 |
-| 생각 모드 | 기본 `enable_thinking: false` 유지 | 논문도 끔. 켜면 JSON 대신 추론 서술이 나온다 |
-| 진단 호출 | structured output으로 `{"error_type": 9분류 중 하나, "where": "...", "abstain": bool}` | 분류를 enum으로 묶으면 자유 서술보다 안정적이다. **기권(abstain)**도 허용한다 |
-| 수정 호출 | 표 전체를 다시 내므로 출력이 길다 → **MTP(speculative decoding) 켬** | 긴 출력에서 속도 이득이 가장 크다. 현재 서버 설정(num_speculative_tokens=4)을 그대로 쓴다 |
-| 반복 횟수 | Correct 최대 3라운드 | 논문도 대부분 그 전에 끝났다 |
-| 수락 여유폭 | $$\delta$$를 정해 두고 **시험 전에 고정** | 논문도 임계값을 시험 전에 고정했다. 결과를 보고 바꾸면 과적합이다 |
-| 대상 선별 | 규칙 Gate를 통과 못 한 표만 Correct로 보냄 | 논문에서 43%만 돌려도 효과의 97.5%가 나왔다 |
-| 동시 처리 | 진단·수정 요청은 표 단위로 병렬 처리 (`max-num-seqs` 범위 안) | 공유 서버라 다른 작업과 겹치지 않는 시간대에 돌린다 |
+# Toy VC-Gate output: 0 means continue to Correct.
+gate_after_enhance = 0
+repair_candidates = [D("0.75"), D("0.80")]
+repair_log = []
+if gate_after_enhance == 0:
+    for round_number, candidate_score in enumerate(repair_candidates, start=1):
+        previous_score = current_score
+        threshold = previous_score + DELTA
+        passed = accept(candidate_score, previous_score)
+        if passed:
+            current_score = candidate_score
+            repair_log.append((round_number, candidate_score, threshold, "accept", current_score))
+        else:
+            repair_log.append((round_number, candidate_score, threshold, "reject", previous_score))
+            break
 
-마지막으로 숫자 하나를 기억해 두려 한다. **고친 걸 다 받으면 29%가 나빠진다.** 다음 실험의 첫 지표는 평균 점수가 아니라 "원래보다 나빠진 표의 비율"로 잡을 생각이다.
+# Final merge is checked against the original full-table baseline.
+base_full_score = D("0.65")
+merged_score = D("0.70")
+merge_threshold = base_full_score + DELTA
+merge_accepted = accept(merged_score, base_full_score)
+final_output = "Y_merge" if merge_accepted else "Y_base"
+
+# Checks for the toy values above; revise or remove them for another example.
+assert enhance_accepted
+assert [entry[3] for entry in repair_log] == ["accept", "reject"]
+assert final_output == "Y_base"
+
+print(f"safe piece: {piece1}; reference: {reference_view}")
+enhance_relation = "=" if enhanced_piece_score == enhance_threshold else (">" if enhanced_piece_score > enhance_threshold else "<")
+enhance_action = "accept" if enhance_accepted else "reject; keep base"
+print(f"Enhance: {show(enhanced_piece_score)} {enhance_relation} {show(enhance_threshold)} -> {enhance_action}")
+gate_action = "run Correct" if gate_after_enhance == 0 else "skip Correct"
+print(f"VC-Gate={gate_after_enhance} -> {gate_action}")
+for round_number, candidate_score, threshold, action, retained_score in repair_log:
+    relation = "=" if candidate_score == threshold else (">" if candidate_score > threshold else "<")
+    rollback = f"; rollback to {show(retained_score)}" if action == "reject" else ""
+    print(f"Correct {round_number}: {show(candidate_score)} {relation} {show(threshold)} -> {action}{rollback}")
+merge_relation = "=" if merged_score == merge_threshold else (">" if merged_score > merge_threshold else "<")
+merge_action = "accept" if merge_accepted else "reject"
+print(f"Merge: {show(merged_score)} {merge_relation} {show(merge_threshold)} -> {merge_action}; final={final_output}")
+```
+
+예상 출력:
+
+```text
+safe piece: (0, 0, 120, 40); reference: I1_ref (unchanged)
+Enhance: 0.69 > 0.65 -> accept
+VC-Gate=0 -> run Correct
+Correct 1: 0.75 > 0.74 -> accept
+Correct 2: 0.80 = 0.80 -> reject; rollback to 0.75
+Merge: 0.70 = 0.70 -> reject; final=Y_base
+```
+
+자기 표로 바꿀 때는 `piece1`, 게이트 출력, 랭커 점수를 실제 파이프라인 값으로 교체한다. 입력값을 바꾸면 toy 값에 종속된 `assert`의 기대 결과도 함께 갱신하거나 제거하고, 새 표에 맞는 기대값을 작성해야 한다. 이 프로그램은 결정 분기를 점수에 따라 출력하므로 예제와 다른 입력에서도 동작 설명은 유지된다. `δ=0.05`와 Correct 최대 3회는 논문 설정이므로 실제 평가에서는 검증 자료에서 임계값을 정하고 시험 전에 고정한다. VC-Gate와 VC-Ranker가 없다면 규칙이나 자체 점수는 **대체 지표**일 뿐, 논문의 DEC 재현이라고 부를 수 없다. 멈춤 기준은 게이트가 충분하다고 판단함, 수정 후보 거절/기권, 오류가 더 진단되지 않음, 또는 최대 수정 횟수 도달이다. 평가 때는 평균 TEDS뿐 아니라 원래보다 나빠진 표 비율도 함께 기록한다.
 
 ---
 
-*이 글의 수치는 모두 논문에 보고된 값이며, 직접 재현한 결과는 아니다. 그림과 표는 원 논문(arXiv 2608.09842)에서 가져왔다.*
+*이 글의 실험 수치는 원 논문(arXiv 2608.09842)에 보고된 값이다. 120×80px 표와 랭커 점수는 Eq. (2), (8)의 경계 동작을 설명하기 위한 가상 입력이며, 직접 재현한 모델 출력이 아니다. 그림과 표는 원 논문에서 가져왔다.*
