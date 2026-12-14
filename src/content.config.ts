@@ -20,7 +20,7 @@ const posts = defineCollection({
       description: z.string().min(1),
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
-      category: z.enum(['ai-research', 'ai-tools', 'insurtech', 'baseball']),
+      category: z.enum(['ai-research', 'insurtech', 'baseball']),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
       math: z.boolean().default(false),

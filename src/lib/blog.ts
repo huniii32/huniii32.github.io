@@ -7,11 +7,6 @@ export const categories = [
     description: 'AI 모델 아키텍처 논문 리뷰와 월간 연구 흐름을 정리합니다.',
   },
   {
-    slug: 'ai-tools',
-    name: 'AI Tools',
-    description: '직접 써 본 AI 스킬, 플러그인, MCP 사용기를 기록합니다.',
-  },
-  {
     slug: 'insurtech',
     name: 'Insurtech',
     description: '공개 자료를 바탕으로 보험 산업과 인슈어테크 흐름을 살펴봅니다.',

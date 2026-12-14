@@ -5,25 +5,40 @@ import CategoryArtwork from '../components/CategoryArtwork.astro';
 import PostRows from '../components/PostRows.astro';
 import { categories, getPosts, postUrl } from '../lib/blog';
 import type { CollectionEntry } from 'astro:content';
-import featureArtwork from '../assets/branding/prism-feature.jpg';
+import prismFeature from '../assets/branding/prism-feature.jpg';
+import docseamFeature from '../assets/branding/docseam-feature.png';
+import decFeature from '../assets/branding/dec-feature.png';
+import nemotronFeature from '../assets/branding/nemotron-feature.png';
 import '../styles/home.css';
 
 const posts = await getPosts();
-const homepageOrder = ['ai-research/paper-review-01', 'ai-research/paper-review-02', 'ai-research/paper-review-03'];
-const order = new Map(homepageOrder.map((id, index) => [id, index]));
-const homePosts = [...posts].sort((a, b) => (order.get(a.id) ?? 100) - (order.get(b.id) ?? 100) || b.data.date.getTime() - a.data.date.getTime());
+const homepageOrder = [
+  'ai-research/paper-review-01',
+  'ai-research/paper-review-02',
+  'ai-research/paper-review-03',
+  'ai-research/paper-review-04',
+];
+const featureArtwork = {
+  'ai-research/paper-review-01': { image: prismFeature, alt: 'PRISM의 표 구조와 칸 관계를 표현한 파란 격자 일러스트' },
+  'ai-research/paper-review-02': { image: docseamFeature, alt: '쪽마다 이어진 두 문서를 파란 띠로 연결한 일러스트' },
+  'ai-research/paper-review-03': { image: decFeature, alt: '갈라진 표 위에 파란 타일이 떠 있는 DEC 일러스트' },
+  'ai-research/paper-review-04': { image: nemotronFeature, alt: '짙은 파란 구와 반투명 계단판으로 단계별 보상을 표현한 일러스트' },
+} as const;
 const homePresentation = {
   'ai-research/paper-review-01': { title: 'PRISM: 표 구조를 ‘선’과 ‘관계’로 나눠 푸는 법', description: '물리 경계와 논리적 병합을 한 격자에서 정렬하는 표 인식 연구.' },
   'ai-research/paper-review-02': { title: 'DocSEAM: 쪽 경계에서 끊긴 표를 이어 읽는 법', description: '앞뒤 페이지 정보를 시각 토큰에 전달하는 문서 이해 연구.' },
   'ai-research/paper-review-03': { title: 'DEC: 다시 학습하지 않고 표 파서를 고치는 법', description: '분해·보강·수정 단계와 결과 수락 기준을 다루는 표 파싱 연구.' },
+  'ai-research/paper-review-04': { title: 'Nemotron-Cascade: 보상으로 추론을 가르치는 법', description: '선호 정렬 뒤 달라진 코딩 점수와 지시 따르기 점수를 살펴봅니다.' },
 };
 type Post = CollectionEntry<'posts'>;
 const displayPost = (post: Post) => homePresentation[post.id as keyof typeof homePresentation] ?? { title: post.data.title.replace(/^\[논문 리뷰\]\s*/, ''), description: post.data.description };
-const featuredPost = homePosts.find(post => post.id === 'ai-research/paper-review-01') ?? homePosts[0];
-const featuredPosts = featuredPost ? [featuredPost, ...homePosts.filter(post => post !== featuredPost)].slice(0, 4) : [];
+const featuredPosts = homepageOrder.flatMap(id => {
+  const post = posts.find(item => item.id === id);
+  return post ? [post] : [];
+});
 const featureSlides = await Promise.all(featuredPosts.map(async post => {
-  const usesFeatureArt = post.id === 'ai-research/paper-review-01';
-  const sourceImage = usesFeatureArt ? featureArtwork : post.data.cover;
+  const featureArt = featureArtwork[post.id as keyof typeof featureArtwork];
+  const sourceImage = featureArt.image;
   const cover = await getImage({
     src: sourceImage,
     width: 1040,
@@ -38,13 +53,33 @@ const featureSlides = await Promise.all(featuredPosts.map(async post => {
     image: cover.src,
     width: sourceImage.width,
     height: sourceImage.height,
-    alt: usesFeatureArt ? 'PRISM 표 구조를 나타내는 파란 격자 레이어 일러스트' : post.data.coverAlt,
+    alt: featureArt.alt,
   };
 }));
 const recentPosts = posts.slice(0, 6);
-const readingPosts = homePosts.slice(0, 3);
+const tagDisplayNames: Record<string, string> = {
+  'paper-review': '논문 리뷰',
+  vlm: 'VLM',
+  'document-ai': '문서 AI',
+  KBO: 'KBO',
+  두산: '두산',
+  '기록 분석': '기록 분석',
+};
+const preferredTagOrder = ['paper-review', 'vlm', 'document-ai', 'KBO', '두산', '기록 분석'];
+const publishedTagCounts = new Map<string, number>();
+for (const post of posts.filter(post => !post.data.draft)) {
+  for (const tag of new Set(post.data.tags)) {
+    publishedTagCounts.set(tag, (publishedTagCounts.get(tag) ?? 0) + 1);
+  }
+}
+const homeTags = preferredTagOrder
+  .flatMap((tag, order) => {
+    const count = publishedTagCounts.get(tag) ?? 0;
+    return count ? [{ slug: tag, name: tagDisplayNames[tag], count, order }] : [];
+  })
+  .sort((a, b) => b.count - a.count || a.order - b.order);
 ---
-<Base title="주제별 기록" description="AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 정리합니다.">
+<Base title="주제별 기록" description="AI 연구와 인슈어테크, 야구 데이터를 읽고 정리합니다.">
   <main id="main" class="home-page" data-pagefind-ignore>
     <div class="wrap">
       {featureSlides.length > 0 ? (
@@ -69,7 +104,7 @@ const readingPosts = homePosts.slice(0, 3);
           </a>
         </section>
       ) : (
-        <section class="feature-empty"><h1>주제별 기록</h1><p>AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 정리합니다.</p></section>
+        <section class="feature-empty"><h1>주제별 기록</h1><p>AI 연구와 인슈어테크, 야구 데이터를 읽고 정리합니다.</p></section>
       )}
 
       <div class="feed-layout">
@@ -79,15 +114,15 @@ const readingPosts = homePosts.slice(0, 3);
           </header>
           {recentPosts.length ? <PostRows posts={recentPosts} presentation={homePresentation} /> : <p class="feed-empty">아직 공개된 글이 없습니다.</p>}
         </section>
-        <aside class="sidebar" aria-label="읽기 안내">
-          <section class="side-module reading-order">
-            <h2>읽는 순서</h2>
-            {readingPosts.length ? <ol class="reading-list">{readingPosts.map((post, index) => <li><a href={postUrl(post)}><span class="reading-number">{index + 1}</span><span class="reading-copy"><span class="reading-title">{displayPost(post).title}</span><span class="reading-byline">{categories.find(category => category.slug === post.data.category)?.name} · {new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(post.data.date)}</span></span></a></li>)}</ol> : <p class="side-empty">공개된 글이 등록되면 읽는 순서를 안내합니다.</p>}
-          </section>
-          <section class="side-module about-module" id="about">
-            <h2>Huniii Devlog</h2>
-            <p>AI 연구와 도구, 인슈어테크, 야구 데이터를 읽고 배운 내용을 기록합니다.</p>
-            <a href="/about/">About 보기 <span aria-hidden="true">→</span></a>
+        <aside class="sidebar" aria-label="태그 탐색">
+          <section class="side-module tag-module">
+            <h2>태그로 보기</h2>
+            <nav aria-label="자주 쓰는 태그">
+              <ul class="home-tag-list">
+                {homeTags.map(tag => <li><a href={`/tags/${encodeURIComponent(tag.slug)}/`}><span>{tag.name}</span><span class="home-tag-count">{tag.count}편</span></a></li>)}
+              </ul>
+            </nav>
+            <a class="all-tags-link" href="/tags/">전체 태그 <span aria-hidden="true">→</span></a>
           </section>
         </aside>
       </div>
@@ -96,7 +131,7 @@ const readingPosts = homePosts.slice(0, 3);
         <header class="section-heading"><h2 id="topics-title">주제별 기록</h2></header>
         <div class="topic-grid">
           {categories.map(category => {
-            const count = posts.filter(post => post.data.category === category.slug).length;
+            const count = posts.filter(post => !post.data.draft && post.data.category === category.slug).length;
             return <article class="topic-card">
               <CategoryArtwork category={category.slug} href={`/${category.slug}/`} compact />
               <div class="topic-card-copy">
@@ -131,6 +166,8 @@ const readingPosts = homePosts.slice(0, 3);
     image.removeAttribute('srcset');
     image.src = story.image;
     image.alt = story.alt;
+    image.width = story.width;
+    image.height = story.height;
     position.textContent = `추천 글 ${activeStory + 1} / ${stories.length}`;
   };
   carousel?.querySelector('[data-feature-prev]')?.addEventListener('click', () => showStory(activeStory - 1));

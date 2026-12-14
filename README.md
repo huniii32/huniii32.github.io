@@ -1,6 +1,6 @@
 # Huniii Devlog
 
-A Korean-first Astro blog for AI research, AI tools, insurtech, and baseball data.
+A Korean-first Astro blog for AI research, insurtech, and baseball data.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ review:
 ---
 ```
 
-The allowed categories are `ai-research`, `ai-tools`, `insurtech`, and `baseball`. `cover`, `coverAlt`, `title`, `description`, `date`, and `category` are required and validated at build time. Put `draft: true` on work in progress: drafts are visible in the dev server and are excluded from production routes, RSS, and Pagefind.
+The allowed categories are `ai-research`, `insurtech`, and `baseball`. `cover`, `coverAlt`, `title`, `description`, `date`, and `category` are required and validated at build time. Put `draft: true` on work in progress: drafts are visible in the dev server and are excluded from production routes, RSS, and Pagefind.
 
 Import only the MDX components needed by each post from `../../../../components/blog/`. Use `<Summary>` for the opening summary, `<Term name="...">` for a term, and `<Callout type="note|warn|check">` for a note. Use `<Figure src={image} alt="..." caption="..." source="..." width="text|wide|full" zoom />` for a local image. The image import resolves from the post directory, e.g. `import diagram from './media/diagram.png';`. `alt` is required.
 
