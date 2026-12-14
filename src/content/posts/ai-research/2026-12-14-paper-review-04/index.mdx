@@ -1,5 +1,5 @@
 ---
-title: '[논문 리뷰] Nemotron-Cascade는 왜 코딩 훈련 전에 코드 점수가 올랐을까?'
+title: '[논문 리뷰] Nemotron-Cascade는 왜 코딩 강화학습 전에 코드 점수가 올랐을까?'
 description: 'Nemotron-Cascade의 선호 정렬 뒤 코드 점수 상승과 IFEval 하락을 출발점으로, SFT부터 SWE RL까지의 실제 학습 흐름과 증거의 한계를 살펴본다.'
 date: 2026-12-14
 category: ai-research
@@ -24,9 +24,9 @@ import Figure from '../../../../components/blog/Figure.astro';
 import performanceFigure from './media/cover.png';
 import cascadePipeline from './media/pipeline.png';
 
-14B Thinking 모델의 LiveCodeBench v6 점수는 SFT 뒤 **63.1**, 사람의 답변 선호를 보상 모델로 학습하는 RLHF(인간 피드백 기반 강화학습) 뒤 **72.3**이었다. 9.2%p 상승이다. 눈에 띄는 점은 RLHF 학습 데이터에서 수학과 경쟁 프로그래밍 프롬프트를 제외했다는 것. 그런데 같은 단계에서 엄격한 지시 따르기 평가인 IFEval은 **69.8에서 56.2로 하락**했다.
+14B Thinking 모델의 LiveCodeBench v6 점수는 SFT 뒤 **63.1**, 사람의 답변 선호를 보상 모델로 학습하는 RLHF(인간 피드백 기반 강화학습) 뒤 **72.3**이었다. 9.2%p 상승이다. 출발점인 SFT에는 코드 학습 데이터가 있었지만(§3.2.3), RLHF 학습 데이터에서는 수학과 경쟁 프로그래밍 프롬프트를 제외했다. 그런데 같은 단계에서 엄격한 지시 따르기 평가인 IFEval은 **69.8에서 56.2로 하락**했다.
 
-코딩 문제를 직접 풀게 하지 않은 선호 학습이 왜 코드 점수와 함께 움직였을까? 그리고 일반적인 답변 선호를 맞추는 동안, 왜 “이 형식으로 답하라”는 조건은 더 자주 놓쳤을까? 이 두 숫자는 한 가지를 분명히 말해 준다. 도메인별 강화학습은 과제를 차례로 쌓는다고 모든 능력이 같이 오르는 단순한 과정이 아니다.
+코드 데이터를 이미 학습한 모델이 경쟁 프로그래밍 프롬프트를 제외한 선호 학습 뒤 더 높은 코드 점수를 보인 이유는 무엇일까? 그리고 일반적인 답변 선호를 맞추는 동안, 왜 “이 형식으로 답하라”는 조건은 더 자주 놓쳤을까? 이 두 숫자는 한 가지를 분명히 말해 준다. 도메인별 강화학습은 과제를 차례로 쌓는다고 모든 능력이 같이 오르는 단순한 과정이 아니다.
 
 논문은 2025년 12월 15일 arXiv에 처음 공개됐고, 여기서 읽은 v2는 2026년 3월 27일 개정본이다. NeurIPS는 2026년 12월 8일 이 연구를 Main Track Best Paper로 선정했다. ([공식 발표](https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/))
 
