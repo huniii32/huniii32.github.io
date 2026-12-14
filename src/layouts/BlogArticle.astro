@@ -1,5 +1,4 @@
 ---
-import { Picture } from 'astro:assets';
 import Base from './Base.astro';
 import Giscus from '../components/blog/Giscus.astro';
 import '../styles/article.css';
@@ -38,7 +37,6 @@ const tocHeadings = headings.filter((heading) => heading.depth > 1);
 const dateOptions: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' };
 const dateText = date.toLocaleDateString('ko-KR', dateOptions);
 const updatedText = updated?.toLocaleDateString('ko-KR', dateOptions);
-const coverWidths = [...new Set([Math.min(640, cover.width), Math.min(960, cover.width), cover.width])].sort((a, b) => a - b);
 ---
 
 <Base
@@ -65,10 +63,6 @@ const coverWidths = [...new Set([Math.min(640, cover.width), Math.min(960, cover
         {siteConfig.showReviewStatus && review.status === 'needs-fix' && <span class="blog-post__review">수정 필요</span>}
       </p>
     </header>
-
-    <div class="blog-post__cover">
-      <Picture src={cover} alt={coverAlt} formats={['avif', 'webp']} widths={coverWidths} sizes="(max-width: 1100px) 100vw, 1034px" loading="eager" fetchpriority="high" />
-    </div>
 
     {tocHeadings.length > 2 && (
       <details class="blog-post__toc">

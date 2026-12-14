@@ -57,21 +57,6 @@
   font-weight: 700;
 }
 
-.blog-post__cover {
-  width: min(100%, 1100px);
-  margin: 2rem auto 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: .6rem;
-  background: var(--surface-raised);
-}
-
-.blog-post__cover img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: inherit;
-}
-
 .blog-post__toc {
   position: sticky;
   top: .75rem;
@@ -308,12 +293,21 @@
 }
 
 .article-media__frame {
+  display: block;
+  width: 100%;
   min-width: 0;
   padding: clamp(.65rem, 1.6vw, 1rem);
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: .45rem;
-  background: #f5f4ef;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+button.article-media__frame {
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: zoom-in;
 }
 
 .article-media__image {
@@ -347,6 +341,7 @@
 
 .article-media__zoom {
   display: block;
+  width: fit-content;
   margin: .5rem 0 0 auto;
   padding: .25rem .5rem;
   border: 1px solid var(--line);
@@ -358,18 +353,21 @@
   cursor: zoom-in;
 }
 
-.article-image-dialog {
+.article-image-dialog[open] {
   position: fixed;
-  inset: 50% auto auto 50%;
-  width: fit-content;
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100vh - 2rem);
+  inset: .5rem;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
   padding: .75rem;
-  transform: translate(-50%, -50%);
   border: 1px solid var(--line);
   border-radius: .45rem;
   background: var(--paper);
   color: var(--ink);
+  overflow: hidden;
 }
 
 .article-image-dialog::backdrop {
@@ -378,8 +376,17 @@
 
 .article-image-dialog form {
   display: flex;
+  flex: none;
   justify-content: flex-end;
   margin-bottom: .5rem;
+}
+
+.article-image-dialog__viewport {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fff;
 }
 
 .article-image-dialog button {
@@ -396,9 +403,8 @@
   display: block;
   width: auto;
   height: auto;
-  max-width: calc(100vw - 4rem);
-  max-height: calc(100vh - 6rem);
-  object-fit: contain;
+  max-width: none;
+  max-height: none;
 }
 
 .article-gallery {

@@ -19,19 +19,34 @@ const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), 
 ---
 
 <figure class={'article-media article-media--' + width}>
-  <div class="article-media__frame">
-    <Picture
-      src={src}
-      alt={alt}
-      formats={['avif', 'webp']}
-      widths={widths}
-      sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
-      loading="lazy"
-      decoding="async"
-      class="article-media__image"
-    />
-  </div>
-  {zoom && <button class="article-media__zoom" type="button" data-image-zoom aria-label={'원본 이미지 확대: ' + alt}>원본 크게 보기</button>}
+  {zoom ? (
+    <button class="article-media__frame" type="button" data-image-zoom aria-label={'원본 이미지 확대: ' + alt}>
+      <Picture
+        src={src}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={widths}
+        sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
+        loading="lazy"
+        decoding="async"
+        class="article-media__image"
+      />
+      <span class="article-media__zoom">원본 크게 보기</span>
+    </button>
+  ) : (
+    <div class="article-media__frame">
+      <Picture
+        src={src}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={widths}
+        sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
+        loading="lazy"
+        decoding="async"
+        class="article-media__image"
+      />
+    </div>
+  )}
   {caption && (
     <figcaption class="article-media__caption">
       <span>{caption}</span>
@@ -40,8 +55,10 @@ const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), 
   )}
   {zoom && (
     <dialog class="article-image-dialog" aria-label={'이미지 확대: ' + alt}>
-      <form method="dialog"><button type="submit">닫기</button></form>
-      <img src={src.src} alt={alt} width={src.width} height={src.height} />
+      <form method="dialog"><button type="submit" autofocus>닫기</button></form>
+      <div class="article-image-dialog__viewport" tabindex="0" aria-label="이미지 전체 보기 영역">
+        <img src={src.src} alt={alt} width={src.width} height={src.height} />
+      </div>
     </dialog>
   )}
 </figure>
