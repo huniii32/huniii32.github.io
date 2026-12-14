@@ -28,6 +28,8 @@
   line-height: 1.2;
   letter-spacing: -.04em;
   text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .blog-post__description {
@@ -125,6 +127,13 @@
   letter-spacing: -.025em;
   scroll-margin-top: 1rem;
   text-wrap: balance;
+}
+
+.blog-post__content h1,
+.blog-post__content h2,
+.blog-post__content h3 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .blog-post__content h1 { font-size: 1.8rem; }
