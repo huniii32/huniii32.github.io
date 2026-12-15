@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { researchFieldSlugs } from './lib/research';
 
 const posts = defineCollection({
   loader: glob({
@@ -27,6 +28,12 @@ const posts = defineCollection({
       cover: image(),
       coverAlt: z.string().min(1),
       sources: z.array(z.object({ title: z.string(), url: z.url() })).optional(),
+      research: z
+        .object({
+          field: z.enum(researchFieldSlugs),
+          venue: z.string().min(1).optional(),
+        })
+        .optional(),
       review: z
         .object({
           status: z.enum(['unreviewed', 'reviewed', 'needs-fix']).default('unreviewed'),

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import CategoryArtwork from '../../components/CategoryArtwork.astro';
 import PostRows from '../../components/PostRows.astro';
+import ResearchSidebar from '../../components/ResearchSidebar.astro';
 import { categories, getPosts } from '../../lib/blog';
 import '../../styles/category.css';
 
@@ -11,11 +12,12 @@ export async function getStaticPaths() {
 
 const { category } = Astro.props;
 const posts = (await getPosts()).filter(post => post.data.category === category.slug);
+const isResearchCategory = category.slug === 'ai-research';
 const categoryIndex = categories.findIndex(item => item.slug === category.slug);
 const nextCategory = categories[(categoryIndex + 1) % categories.length];
 ---
 <Base title={category.name} description={category.description}>
-  <main id="main" class="category-page" data-pagefind-ignore>
+  <main id="main" class:list={['category-page', isResearchCategory && 'category-page--research']} data-pagefind-ignore>
     <div class="wrap">
       <p class="breadcrumbs"><a href="/">← 전체 기록</a></p>
       <section class="category-opening" aria-labelledby="category-title">
@@ -28,6 +30,23 @@ const nextCategory = categories[(categoryIndex + 1) % categories.length];
         <CategoryArtwork category={category.slug} />
       </section>
 
+      {isResearchCategory ? (
+      <section class="category-posts category-posts--research" aria-label="논문 리뷰 목록">
+        <div class="research-layout">
+          <ResearchSidebar posts={posts} />
+          <div class="research-results" id="reviews" data-research-results>
+            <header class="category-list-heading" aria-live="polite">
+              <h2 id="category-posts-title" data-research-title tabindex="-1">전체 논문</h2>
+              <span data-research-count>{posts.length}편</span>
+            </header>
+            {posts.length ? <PostRows posts={posts} researchFilters /> : <div class="empty-state"><strong>준비 중</strong><p>이 분야의 글을 정리하고 있습니다.</p></div>}
+            <p class="research-empty" data-research-empty role="status" aria-live="polite" hidden>
+              조건에 맞는 논문이 없습니다. <a data-research-empty-reset href="/ai-research/#reviews">전체 논문 보기</a>
+            </p>
+          </div>
+        </div>
+      </section>
+      ) : (
       <section class="category-posts" aria-labelledby="category-posts-title">
         <header class="category-list-heading">
           <h2 id="category-posts-title">기록</h2>
@@ -35,6 +54,7 @@ const nextCategory = categories[(categoryIndex + 1) % categories.length];
         </header>
         {posts.length ? <PostRows posts={posts} /> : <div class="empty-state"><strong>준비 중</strong><p>이 분야의 글을 정리하고 있습니다.</p></div>}
       </section>
+      )}
 
       <nav class="category-next" aria-label="분야 이동">
         <a href="/">← 전체 기록</a>
@@ -43,3 +63,85 @@ const nextCategory = categories[(categoryIndex + 1) % categories.length];
     </div>
   </main>
 </Base>
+
+{isResearchCategory && <script is:inline>
+  (() => {
+    const sidebar = document.querySelector('[data-research-sidebar]');
+    const results = document.querySelector('[data-research-results]');
+    const panel = sidebar?.querySelector('.research-sidebar-panel');
+    const title = document.querySelector('[data-research-title]');
+    const count = document.querySelector('[data-research-count]');
+    const empty = document.querySelector('[data-research-empty]');
+    const resetLink = document.querySelector('[data-research-empty-reset]');
+    const rows = [...document.querySelectorAll('[data-research-results] [data-research-field]')];
+    const filters = [...(sidebar?.querySelectorAll('[data-research-filter]') ?? [])];
+    const groups = [...(sidebar?.querySelectorAll('[data-research-group]') ?? [])];
+    const hasField = field => groups.some(group => group.dataset.researchGroup === field);
+
+    if (window.matchMedia('(max-width: 900px)').matches && panel) panel.open = false;
+
+    const readFilter = () => {
+      const params = new URLSearchParams(window.location.search);
+      let field = params.get('field');
+      let venue = params.get('venue');
+      if (!hasField(field)) {
+        field = null;
+        venue = null;
+      }
+      if (venue && !filters.some(link => link.dataset.field === field && link.dataset.venue === venue)) venue = null;
+      return { field, venue };
+    };
+
+    const render = () => {
+      const { field, venue } = readFilter();
+      let visible = 0;
+      rows.forEach(row => {
+        const matches = (!field || row.dataset.researchField === field) && (!venue || row.dataset.researchVenue === venue);
+        row.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      filters.forEach(link => {
+        const selected = link.dataset.filterType === 'all'
+          ? !field
+          : link.dataset.filterType === 'field'
+            ? Boolean(field && !venue && link.dataset.field === field)
+            : Boolean(field && venue && link.dataset.field === field && link.dataset.venue === venue);
+        if (selected) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      groups.forEach(group => { group.open = group.dataset.researchGroup === field; });
+
+      const activeLink = filters.find(link => link.getAttribute('aria-current') === 'page');
+      if (title) title.textContent = venue || (field ? activeLink?.dataset.fieldLabel || '분야 논문' : '전체 논문');
+      if (count) count.textContent = `${visible}편`;
+      if (empty) empty.hidden = rows.length === 0 || visible !== 0;
+      if (resetLink) {
+        resetLink.href = '/ai-research/#reviews';
+        resetLink.textContent = '전체 논문 보기';
+      }
+      if (results) results.dataset.visibleCount = String(visible);
+    };
+
+    const navigate = url => {
+      window.history.pushState({}, '', url);
+      render();
+    };
+
+    sidebar?.addEventListener('click', event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('[data-research-filter]');
+      if (!(link instanceof HTMLAnchorElement) || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigate(link.href);
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        if (panel) panel.open = false;
+        title?.focus({ preventScroll: true });
+        results?.scrollIntoView({ block: 'start' });
+      }
+    });
+    window.addEventListener('popstate', render);
+    render();
+  })();
+</script>}

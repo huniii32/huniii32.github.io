@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { researchFields } from '../lib/research';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props as Props;
+const fieldCount = (field: string) => posts.filter(post => post.data.research?.field === field).length;
+const venueCount = (field: string, venue: string) => posts.filter(post => post.data.research?.field === field && post.data.research.venue === venue).length;
+---
+
+<aside class="research-sidebar" aria-label="논문 리뷰 필터" data-research-sidebar>
+  <details class="research-sidebar-panel" open>
+    <summary class="research-sidebar-heading">
+      <h2 id="research-sidebar-title">논문 리뷰</h2>
+      <span class="research-sidebar-chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <nav aria-label="논문 분야와 학회">
+      <ul class="research-filter-list">
+        <li>
+          <a class="research-filter-link research-filter-link--all" href="/ai-research/#reviews" data-research-filter data-filter-type="all">
+            <span>전체 논문</span><span class="research-filter-count" data-research-filter-count>{posts.length}편</span>
+          </a>
+        </li>
+        {researchFields.map(field => (
+          <li>
+            <details class="research-field-group" data-research-group={field.slug}>
+              <summary>
+                <span>{field.label}</span><span class="research-filter-count" data-research-filter-count>{fieldCount(field.slug)}편</span>
+              </summary>
+              <a
+                class="research-filter-link research-filter-link--field"
+                href={`/ai-research/?field=${field.slug}#reviews`}
+                data-research-filter
+                data-filter-type="field"
+                data-field={field.slug}
+                data-field-label={field.label}
+              >
+                <span>전체 {field.label}</span><span class="research-filter-count" data-research-filter-count>{fieldCount(field.slug)}편</span>
+              </a>
+              <ul class="research-venue-list">
+                {field.venues.map(venue => (
+                  <li>
+                    <a
+                      class="research-filter-link research-filter-link--venue"
+                      href={`/ai-research/?field=${field.slug}&venue=${encodeURIComponent(venue)}#reviews`}
+                      data-research-filter
+                      data-filter-type="venue"
+                      data-field={field.slug}
+                      data-venue={venue}
+                      data-field-label={field.label}
+                    >
+                      <span>{venue}</span><span class="research-filter-count" data-research-filter-count>{venueCount(field.slug, venue)}편</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+</aside>

@@ -7,9 +7,10 @@ type Post = CollectionEntry<'posts'>;
 interface Props {
   posts: Post[];
   presentation?: Record<string, { title: string; description: string }>;
+  researchFilters?: boolean;
 }
 
-const { posts, presentation = {} } = Astro.props as Props;
+const { posts, presentation = {}, researchFilters = false } = Astro.props as Props;
 const dateLabel = (date: Date) => new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(date);
 const dateValue = (date: Date) => date.toISOString().slice(0, 10);
 ---
@@ -20,7 +21,11 @@ const dateValue = (date: Date) => date.toISOString().slice(0, 10);
     const text = presentation[post.id] ?? { title: post.data.title.replace(/^\[논문 리뷰\]\s*/, ''), description: post.data.description };
     const source = post.data.sources?.find(item => item.url.startsWith('https://'));
     const arxivId = source?.url.match(/^https:\/\/arxiv\.org\/abs\/([^/?#]+)/)?.[1];
-    return <li class="article-row">
+    return <li
+      class="article-row"
+      data-research-field={researchFilters ? post.data.research?.field ?? '' : undefined}
+      data-research-venue={researchFilters ? post.data.research?.venue ?? '' : undefined}
+    >
       <div class="article-copy">
         <div class="article-meta">
           <a class="topic-chip" href={`/${post.data.category}/`}>{category?.name ?? post.data.category}</a>

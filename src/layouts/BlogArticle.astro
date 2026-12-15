@@ -50,7 +50,7 @@ const updatedText = updated?.toLocaleDateString('ko-KR', dateOptions);
   updated={updated}
 >
   {math && <Fragment slot="head"><link rel="stylesheet" href={katexStyles} /></Fragment>}
-  <main id="main" class="blog-post">
+  <main id="main" class={'blog-post' + (category === 'ai-research' ? ' blog-post--research' : '')}>
     <header class="blog-post__header">
       <p class="blog-post__category"><a href={'/' + category + '/'}>{categoryName}</a></p>
       <h1 class="blog-post__title" data-pagefind-meta="title">{title}</h1>

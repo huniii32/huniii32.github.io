@@ -13,12 +13,20 @@ interface Props {
 }
 
 const { src, alt, caption, source, width = 'text', zoom = false } = Astro.props;
+const isResearchArticle = Astro.url.pathname.startsWith('/ai-research/');
 if (!alt?.trim()) throw new Error('<Figure> requires non-empty alt text.');
 if (!['text', 'wide', 'full'].includes(width)) throw new Error('<Figure> width must be text, wide, or full.');
 const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), src.width])];
+const sizes = isResearchArticle
+  ? '(max-width: 640px) calc(100vw - 2rem), (max-width: 760px) calc(100vw - 3rem), 820px'
+  : width === 'text'
+    ? '(max-width: 760px) 100vw, 720px'
+    : width === 'wide'
+      ? '(max-width: 1120px) 100vw, 1100px'
+      : '100vw';
 ---
 
-<figure class={'article-media article-media--' + width}>
+<figure class={'article-media article-media--figure article-media--' + width}>
   {zoom ? (
     <button class="article-media__frame" type="button" data-image-zoom aria-label={'원본 이미지 확대: ' + alt}>
       <Picture
@@ -26,12 +34,12 @@ const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), 
         alt={alt}
         formats={['avif', 'webp']}
         widths={widths}
-        sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
+        sizes={sizes}
         loading="lazy"
         decoding="async"
         class="article-media__image"
       />
-      <span class="article-media__zoom">원본 크게 보기</span>
+      {!isResearchArticle && <span class="article-media__zoom">원본 크게 보기</span>}
     </button>
   ) : (
     <div class="article-media__frame">
@@ -40,14 +48,28 @@ const widths = [...new Set([Math.min(480, src.width), Math.min(800, src.width), 
         alt={alt}
         formats={['avif', 'webp']}
         widths={widths}
-        sizes={width === 'text' ? '(max-width: 760px) 100vw, 720px' : width === 'wide' ? '(max-width: 1120px) 100vw, 1100px' : '100vw'}
+        sizes={sizes}
         loading="lazy"
         decoding="async"
         class="article-media__image"
       />
     </div>
   )}
-  {caption && (
+  {isResearchArticle ? (caption || source || zoom) && (
+    <figcaption class="article-media__caption">
+      {caption && <span>{caption}</span>}
+      {(source || zoom) && (
+        <span class="article-media__caption-meta">
+          {source && <span class="article-media__source">출처: {source}</span>}
+          {zoom && (
+            <button class="article-media__zoom" type="button" data-image-zoom aria-label={'원본 이미지 확대: ' + alt}>
+              원본 크게 보기
+            </button>
+          )}
+        </span>
+      )}
+    </figcaption>
+  ) : caption && (
     <figcaption class="article-media__caption">
       <span>{caption}</span>
       {source && <span class="article-media__source">출처: {source}</span>}
