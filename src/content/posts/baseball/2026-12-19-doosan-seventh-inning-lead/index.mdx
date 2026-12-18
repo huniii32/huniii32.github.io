@@ -1,0 +1,123 @@
+---
+title: "7회를 한 점 앞선 두산, 끝까지 리드를 지킨 경기는 몇 번일까?"
+description: "2026년 두산은 7회를 한 점 앞서 마친 14경기에서 12승을 거뒀다. 그중 9승은 끝까지 앞섰고 3승은 동점 뒤에 따냈다. 2025년과 2026년 정규시즌 288경기의 이닝별 점수를 다시 더했다."
+date: 2026-12-19
+category: baseball
+tags:
+  - KBO
+  - 두산
+  - 기록 분석
+draft: false
+cover: ./media/one-run-leads.png
+coverAlt: "2026년 두산이 7회 말까지 한 점 앞선 14경기. 리드를 유지한 9승, 동점 뒤 따낸 3승, 역전패 2경기를 날짜순으로 표시했다."
+sources:
+  - title: "KBO 경기일정·결과 — 2025·2026년 정규시즌 두산 경기와 이닝별 기록"
+    url: https://www.koreabaseball.com/Schedule/Schedule.aspx
+  - title: "KBO 팀 순위 — 정규시즌 승·패·무 검산"
+    url: https://www.koreabaseball.com/Record/TeamRank/TeamRank.aspx
+  - title: "KBO 팀 타격 기록 — 시즌 득점 검산"
+    url: https://www.koreabaseball.com/Record/Team/Hitter/Basic1.aspx
+  - title: "KBO 팀 투수 기록 — 시즌 실점 검산"
+    url: https://www.koreabaseball.com/Record/Team/Pitcher/Basic1.aspx
+review:
+  status: unreviewed
+---
+import Figure from '../../../../components/blog/Figure.astro';
+import leads from './media/one-run-leads.png';
+
+5월 21일 NC전과 6월 27일 KIA전. 두산은 두 경기 모두 7회를 1–0으로 앞선 채 마쳤다. NC전은 그 점수 그대로 끝났다. KIA전은 8회 초에 동점이 됐고, 두산이 8회 말에만 7점을 냈다. 최종 점수는 8–1. 둘 다 이겼지만 한 점의 리드를 끝까지 지킨 경기는 NC전 하나다.
+
+[지난 글](/baseball/doosan-run-balance/) 끝에 남긴 질문으로 돌아왔다. 2026년 두산은 7회 말이 끝났을 때 한 점 앞선 **14경기에서 12승 2패**를 기록했다. 한 번도 동점이나 역전을 허용하지 않은 경기는 **9경기**였다. 나머지 5경기 중 3경기는 동점을 내준 뒤 다시 이겼다.
+
+<Figure src={leads} alt="7회 종료 시 한 점 앞선 두산의 14경기. 5월 16일, 6월 27일, 7월 17일은 동점 뒤 승리했고 6월 20일과 7월 3일은 역전패했다. 나머지 9경기는 리드를 유지했다." caption="한 칸이 한 경기다. 7회가 끝났을 때는 모두 한 점 차였지만, 최종 점수도 한 점 차였던 경기는 6경기뿐이다." source="KBO 게임센터 이닝별 득점을 직접 집계" width="text" zoom />
+
+## 최종 한 점 차 14승 18패와 왜 이렇게 다를까?
+
+지난번에는 경기가 다 끝난 뒤 점수 차가 한 점인 경기를 골랐다. 이번에는 **8회가 시작되는 순간**에 경기를 골랐다. 그러면 8회에 7점을 보탠 KIA전도 들어오고, 줄곧 지고 있다가 한 점 차로 따라붙은 경기는 빠진다.
+
+두 조건을 모두 만족한 경기는 5승 1패였다. 나머지 8경기에서는 두 점 이상 차이로 7번 이기고 1번 졌다. 최종 한 점 차 경기만 모으면 7회까지 한 점 앞섰던 두산이 점수를 더 벌려 이긴 7경기가 통째로 빠진다.
+
+| 2026년 두산 | 경기 | 승 | 패 |
+|---|---:|---:|---:|
+| 최종 한 점 차 | 32 | 14 | 18 |
+| 7회 종료 시 한 점 앞섬 | 14 | 12 | 2 |
+| 두 조건 모두 충족 | 6 | 5 | 1 |
+
+## 8회 초와 8회 말을 따로 봐야 하는 이유
+
+6월 27일 KIA전에서 7회 말과 8회 말의 점수 차만 적으면 두산이 한 점 앞서다 일곱 점 앞선 것으로 보인다. 그 사이 8회 초의 1–1이 사라진다. 그래서 7회 말부터 **상대가 공격을 마칠 때마다** 점수를 다시 비교했다. 상대가 공격하는 동안 두산의 점수는 늘 수 없으니, 이때마다 앞서 있었다면 중간에 동점을 허용한 적도 없다.
+
+5월 16일 롯데전은 8–7에서 두산이 한 점을 더 냈지만 9회 초 두 점을 내줘 9–9가 됐다. 결승점은 연장 11회 말에 나왔다. 7월 17일 NC전도 9회 말에 2–2가 된 뒤 연장 10회 초 두산이 두 점을 냈다. 이 두 경기와 KIA전이 **동점 뒤에 다시 따낸 3승**이다.
+
+반대로 두 번의 패배는 모두 원정 경기의 8회 말에 갈렸다. 6월 20일 LG전은 2–1에서 3점을, 7월 3일 키움전은 5–4에서 2점을 내줬다. 두산은 두 경기 모두 9회 초에 득점하지 못했다.
+
+## 작년과 비교하면 어디가 달라졌나
+
+2025년에도 같은 조건에서 리드를 잃었다가 다시 이긴 경기는 3경기였다. 크게 달라진 쪽은 계속 앞서 있던 경기의 비중이다. 2025년 19경기 중 7경기(36.8%)에서 2026년 14경기 중 9경기(64.3%)로 늘었다.
+
+| 7회 이후 결과 | 2025년 | 2026년 |
+|---|---:|---:|
+| 해당 경기 | 19 | 14 |
+| 계속 앞서서 승리 | 7 | 9 |
+| 리드를 되찾아 승리 | 3 | 3 |
+| 패배 | 8 | 2 |
+| 무승부 | 1 | 0 |
+| 최종 승리 비율 | 52.6% | 85.7% |
+
+여기서 묻는 건 한 점의 리드를 잡은 기회 중 몇 번을 승리로 마쳤느냐다. 무승부도 기회 한 번으로 셌다. 2025년에는 10승을 19경기로, 2026년에는 12승을 14경기로 나눴다. 무승부를 빼는 공식 승률과 분모가 다르다.
+
+그렇다면 불펜이 좋아진 덕일까? 4월 21일 롯데전을 보면 두산은 2–1로 앞서다 8회 초 한 점을 보탰고, 바로 8회 말 한 점을 내줬다. 3–2라서 리드는 유지됐다. 이 경기처럼 **계속 앞선 9경기 중 4경기는 8회 이후 실점한 경기**였다. 리드를 지킨 기록에는 타선이 먼저 벌어 둔 점수도 들어 있다.
+
+표본도 작다. 올해 한 경기의 결과가 바뀌면 승리 비율은 7.1%p 움직인다. 각 경기를 같은 승리 확률의 독립 시행으로 가정해 계산한 95% 윌슨 구간은 2025년 31.7–72.7%, 2026년 60.1–96.0%다. 상대 타순, 홈과 원정의 공격 순서, 등판한 투수와 휴식일도 다르다. 올해 두산이 한 점 앞선 14경기를 어떻게 마쳤는지까지는 셀 수 있지만, 이 차이를 그대로 불펜의 실력 변화로 읽기는 어렵다.
+
+## 어떤 경기를 셌나
+
+[KBO 경기일정·결과](https://www.koreabaseball.com/Schedule/Schedule.aspx)에서 두산의 2025년 3월 22일–9월 30일, 2026년 3월 28일–10월 12일 정규시즌 경기를 각각 144경기씩 모았다. 시범경기와 포스트시즌은 제외했다. KBO 게임센터의 이닝별 점수를 더해 288경기의 최종 점수와 대조했다. 합계는 2025년 61승 77패 6무에 647득점·686실점, 2026년 73승 66패 5무에 688득점·630실점이다.
+
+[2025년 6월 24일 SSG전](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250624&gameId=20250624SKOB0&section=REVIEW)은 6회 초까지 기록된 5–0 승리여서 7회 종료 시점이 없다. 이 한 경기를 빼고 287경기에서 양 팀의 1–7회 득점을 각각 더했다. 두산이 정확히 한 점 앞선 33경기를 아래에 모았다. 점수는 두산을 앞에 적었고, 날짜를 누르면 KBO 게임센터로 이동한다.
+
+### 2026년 정규시즌 14경기
+
+| 날짜 | 상대 | 7회 말 종료 | 최종 |
+|---|---|---:|---:|
+| [04.21](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260421&gameId=20260421OBLT0&section=REVIEW) | 롯데 | 2–1 | 6–2 승 |
+| [05.16](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260516&gameId=20260516LTOB0&section=REVIEW) | 롯데 | 8–7 | 10–9 승 |
+| [05.21](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260521&gameId=20260521NCOB0&section=REVIEW) | NC | 1–0 | 1–0 승 |
+| [05.30](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260530&gameId=20260530OBSS0&section=REVIEW) | 삼성 | 7–6 | 8–7 승 |
+| [06.09](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260609&gameId=20260609OBLT0&section=REVIEW) | 롯데 | 6–5 | 6–5 승 |
+| [06.18](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260618&gameId=20260618KTOB0&section=REVIEW) | KT | 2–1 | 2–1 승 |
+| [06.20](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260620&gameId=20260620OBLG0&section=REVIEW) | LG | 2–1 | 2–4 패 |
+| [06.27](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260627&gameId=20260627HTOB0&section=REVIEW) | KIA | 1–0 | 8–1 승 |
+| [07.03](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260703&gameId=20260703OBWO0&section=REVIEW) | 키움 | 5–4 | 5–6 패 |
+| [07.17](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260717&gameId=20260717OBNC0&section=REVIEW) | NC | 2–1 | 4–2 승 |
+| [07.18](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260718&gameId=20260718OBNC0&section=REVIEW) | NC | 9–8 | 12–9 승 |
+| [09.22](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20260922&gameId=20260922OBWO0&section=REVIEW) | 키움 | 2–1 | 5–3 승 |
+| [10.01](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20261001&gameId=20261001NCOB0&section=REVIEW) | NC | 8–7 | 9–7 승 |
+| [10.05](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20261005&gameId=20261005OBSS0&section=REVIEW) | 삼성 | 6–5 | 7–5 승 |
+
+<details>
+<summary>2025년 정규시즌 19경기 펼쳐 보기</summary>
+
+| 날짜 | 상대 | 7회 말 종료 | 최종 |
+|---|---|---:|---:|
+| [03.22](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250322&gameId=20250322OBSK0&section=REVIEW) | SSG | 5–4 | 5–6 패 |
+| [03.26](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250326&gameId=20250326OBKT0&section=REVIEW) | KT | 3–2 | 3–2 승 |
+| [04.26](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250426&gameId=20250426LTOB0&section=REVIEW) | 롯데 | 3–2 | 4–7 패 |
+| [05.23](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250523&gameId=20250523NCOB0&section=REVIEW) | NC | 1–0 | 1–1 무 |
+| [05.25](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250525&gameId=20250525NCOB0&section=REVIEW) | NC | 4–3 | 5–3 승 |
+| [06.15](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250615&gameId=20250615WOOB0&section=REVIEW) | 키움 | 3–2 | 3–2 승 |
+| [06.18](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250618&gameId=20250618OBSS0&section=REVIEW) | 삼성 | 3–2 | 3–6 패 |
+| [06.29](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250629&gameId=20250629OBNC0&section=REVIEW) | NC | 4–3 | 7–3 승 |
+| [07.02](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250702&gameId=20250702SSOB0&section=REVIEW) | 삼성 | 1–0 | 5–0 승 |
+| [07.25](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250725&gameId=20250725LGOB0&section=REVIEW) | LG | 4–3 | 5–6 패 |
+| [07.27](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250727&gameId=20250727LGOB0&section=REVIEW) | LG | 7–6 | 9–6 승 |
+| [08.02](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250802&gameId=20250802SKOB0&section=REVIEW) | SSG | 5–4 | 5–4 승 |
+| [08.10](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250810&gameId=20250810OBWO0&section=REVIEW) | 키움 | 3–2 | 3–4 패 |
+| [08.16](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250816&gameId=20250816HTOB0&section=REVIEW) | KIA | 2–1 | 4–3 승 |
+| [08.19](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250819&gameId=20250819OBHH0&section=REVIEW) | 한화 | 5–4 | 6–5 승 |
+| [08.22](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250822&gameId=20250822KTOB0&section=REVIEW) | KT | 8–7 | 8–13 패 |
+| [08.24](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250824&gameId=20250824KTOB0&section=REVIEW) | KT | 1–0 | 2–3 패 |
+| [09.05](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250905&gameId=20250905OBNC0&section=REVIEW) | NC | 3–2 | 9–3 승 |
+| [09.12](https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx?gameDate=20250912&gameId=20250912OBHT0&section=REVIEW) | KIA | 4–3 | 4–5 패 |
+
+</details>
